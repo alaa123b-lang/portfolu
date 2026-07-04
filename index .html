@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>منصة الاختبارات التفاعلية – مستر علاء بركة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══ THEME VARIABLES ══ */
+:root{
+  --navy:#0b1a3d;--navy2:#122155;--blue:#1a4bdb;--sky:#38bdf8;
+  --gold:#f59e0b;--gold2:#fcd34d;--white:#fff;--muted:#94a3b8;
+  --border:rgba(255,255,255,0.13);--shadow:0 20px 60px rgba(0,0,0,0.35);
+  --radius:18px;--r-sm:10px;--font:'Tajawal','Cairo',sans-serif;
+  --red:#f87171;--green:#34d399;
+  --bg1:#0b1a3d;--bg2:#071029;--bg3:#0a1835;
+  --card-bg:rgba(255,255,255,.05);
+  --text-main:#fff;--text-muted:#94a3b8;
+}
+body.light{
+  --bg1:#e8f0fe;--bg2:#dbeafe;--bg3:#eff6ff;
+  --card-bg:rgba(255,255,255,.85);--border:rgba(26,75,219,.15);
+  --text-main:#0b1a3d;--text-muted:#64748b;--muted:#64748b;--white:#0b1a3d;
+  --shadow:0 20px 60px rgba(26,75,219,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--font);color:var(--text-main);overflow-x:hidden}
+body{background:radial-gradient(ellipse 80% 60% at 20% -10%,rgba(26,75,219,.55) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 110%,rgba(6,182,212,.35) 0%,transparent 55%),linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 60%,var(--bg3) 100%);background-attachment:fixed;transition:background .5s}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.65) 1px,transparent 1px),radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1px);background-size:200px 200px,120px 120px;background-position:0 0,60px 80px;animation:starsDrift 80s linear infinite;opacity:.45;transition:opacity .5s}
+body.light::before{opacity:.08}
+@keyframes starsDrift{to{background-position:200px 200px,180px 280px}}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url('ana.webp') center/400px no-repeat;opacity:.04}
+
+/* ══ BLOCKED ══ */
+#blockedScreen{position:fixed;inset:0;z-index:9999;background:#030712;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#blockedScreen.show{display:flex}
+.blocked-icon{font-size:5rem;animation:shake .5s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.blocked-title{font-size:1.8rem;font-weight:900;color:var(--red)}
+.blocked-sub{font-size:1rem;color:#94a3b8;text-align:center;max-width:320px;line-height:1.7}
+
+/* ══ SPLASH ══ */
+#splash{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 100% 100% at 50% 50%,#0f1f50 0%,#060d24 100%);transition:opacity 1s ease}
+#splashRings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(56,189,248,.15);animation:ringPulse 4s ease-in-out infinite}
+.ring:nth-child(1){width:240px;height:240px}.ring:nth-child(2){width:380px;height:380px;animation-delay:.6s}.ring:nth-child(3){width:520px;height:520px;animation-delay:1.2s;border-color:rgba(245,158,11,.1)}.ring:nth-child(4){width:660px;height:660px;animation-delay:1.8s}
+@keyframes ringPulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.8;transform:scale(1.04)}}
+#splashLogo{width:130px;height:130px;object-fit:contain;border-radius:50%;opacity:.95;animation:logoFloat 3s ease-in-out infinite alternate;box-shadow:0 0 50px rgba(56,189,248,.4),0 0 100px rgba(26,75,219,.2);border:2px solid rgba(255,255,255,.2);z-index:1}
+@keyframes logoFloat{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.splash-text{margin-top:28px;z-index:1;font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;background:linear-gradient(90deg,var(--sky),#fff,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:fadeUp 1s .5s ease forwards;text-align:center;padding:0 20px}
+.splash-sub{margin-top:10px;z-index:1;font-size:1rem;color:rgba(148,163,184,.9);opacity:0;animation:fadeUp 1s 1s ease forwards}
+.splash-bar{margin-top:32px;z-index:1;width:220px;height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.splash-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--sky),var(--gold));animation:barFill 2.8s ease forwards}
+@keyframes barFill{from{width:0}to{width:100%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ WELCOME MODAL (Student name) ══ */
+#welcomeModal{position:fixed;inset:0;z-index:1700;background:rgba(5,10,30,.9);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#welcomeModal.open{opacity:1;pointer-events:all}
+.wm-card{width:min(420px,94vw);background:linear-gradient(160deg,#0f1d4a,#0a1430);border:1px solid rgba(56,189,248,.3);border-radius:28px;padding:40px 32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05);transform:scale(.94) translateY(20px);transition:all .4s cubic-bezier(.2,.9,.2,1)}
+#welcomeModal.open .wm-card{transform:scale(1) translateY(0)}
+.wm-icon{font-size:3rem;margin-bottom:16px;animation:waveHand 2s ease-in-out infinite}
+@keyframes waveHand{0%,100%{transform:rotate(0)}20%{transform:rotate(-20deg)}40%{transform:rotate(20deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}}
+.wm-title{font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--sky),var(--white));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.wm-sub{font-size:.9rem;color:var(--muted);margin-bottom:24px}
+.wm-input{width:100%;padding:14px 18px;border-radius:12px;border:1px solid rgba(56,189,248,.3);background:rgba(255,255,255,.06);color:#fff;font-family:var(--font);font-size:1rem;font-weight:600;outline:none;text-align:center;margin-bottom:16px;transition:all .25s}
+.wm-input:focus{border-color:var(--sky);box-shadow:0 0 0 4px rgba(56,189,248,.12)}
+.wm-btn{width:100%;padding:14px;border-radius:99px;border:none;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;font-family:var(--font);font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(26,75,219,.3);transition:all .25s}
+.wm-btn:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(26,75,219,.4)}
+.wm-skip{margin-top:12px;background:none;border:none;color:var(--muted);font-family:var(--font);font-size:.82rem;cursor:pointer;padding:6px;transition:color .2s}
+.wm-skip:hover{color:var(--white)}
+/* welcome greeting banner */
+#greetBanner{display:none;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(26,75,219,.2),rgba(56,189,248,.1));border:1px solid rgba(56,189,248,.25);border-radius:16px;padding:12px 20px;margin-bottom:24px;animation:fadeUp .6s ease both}
+#greetBanner.show{display:flex}
+.gb-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--sky));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.gb-text{flex:1}
+.gb-name{font-size:.95rem;font-weight:800;color:var(--sky)}
+.gb-sub{font-size:.75rem;color:var(--muted)}
+.gb-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;transition:color .2s}
+.gb-close:hover{color:var(--red)}
+
+/* ══ TOPBAR CONTROLS ══ */
+#topControls{position:fixed;top:14px;right:16px;z-index:1500;display:flex;align-items:center;gap:8px}
+.ctrl-btn{background:rgba(255,255,255,.08);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:99px;padding:7px 14px;cursor:pointer;font-family:var(--font);font-weight:700;color:var(--muted);font-size:.82rem;transition:all .25s;display:flex;align-items:center;gap:6px}
+.ctrl-btn:hover{background:rgba(255,255,255,.14);color:var(--text-main)}
+.ctrl-btn .active{color:var(--sky)}
+#themeBtn{padding:7px 12px;font-size:1rem}
+
+/* ══ SEARCH BAR ══ */
+#searchWrap{width:100%;max-width:1000px;margin-bottom:20px;position:relative;animation:fadeUp .8s .1s ease both}
+#searchInput{width:100%;padding:14px 50px 14px 20px;border-radius:99px;border:1px solid rgba(56,189,248,.25);background:rgba(255,255,255,.07);color:var(--text-main);font-family:var(--font);font-size:.95rem;outline:none;backdrop-filter:blur(12px);transition:all .3s}
+body.light #searchInput{background:rgba(255,255,255,.7);color:#0b1a3d}
+#searchInput:focus{border-color:rgba(56,189,248,.6);box-shadow:0 0 0 4px rgba(56,189,248,.1);background:rgba(255,255,255,.1)}
+#searchInput::placeholder{color:var(--muted)}
+#searchIcon{position:absolute;top:50%;transform:translateY(-50%);left:18px;font-size:18px;pointer-events:none;opacity:.5}
+html[dir=ltr] #searchIcon{left:auto;right:18px}
+#searchResults{position:absolute;top:calc(100% + 8px);left:0;right:0;background:rgba(12,22,55,.98);border:1px solid rgba(56,189,248,.2);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(20px);overflow:hidden;max-height:0;opacity:0;transition:max-height .35s cubic-bezier(.2,.9,.2,1),opacity .25s;z-index:300}
+#searchResults.open{max-height:340px;opacity:1;padding:8px}
+.sr-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;transition:all .18s;text-decoration:none;color:var(--text-main)}
+.sr-item:hover{background:rgba(56,189,248,.1)}
+.sr-icon{font-size:18px;flex-shrink:0;width:28px;text-align:center}
+.sr-name{font-size:.9rem;font-weight:700}
+.sr-meta{font-size:.72rem;color:var(--muted);margin-top:2px}
+.sr-empty{padding:18px;text-align:center;color:var(--muted);font-size:.88rem}
+.sr-share{margin-inline-start:auto;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:700;color:var(--gold2);cursor:pointer;transition:all .2s;white-space:nowrap}
+.sr-share:hover{background:rgba(245,158,11,.25)}
+
+/* ══ STATS BAR ══ */
+#statsBar{width:100%;max-width:1000px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;animation:fadeUp .8s .15s ease both}
+.stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:14px 16px;text-align:center;backdrop-filter:blur(14px);transition:all .3s}
+.stat-card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.35)}
+.stat-num{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--sky),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-lbl{font-size:.72rem;font-weight:700;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.8px}
+
+/* ══ ADMIN TOGGLE ══ */
+#adminToggle{position:fixed;bottom:24px;left:24px;z-index:1500;background:linear-gradient(135deg,var(--navy2),var(--blue));border:1px solid rgba(56,189,248,.3);border-radius:99px;padding:10px 22px;color:#fff;font-family:var(--font);font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(26,75,219,.3);transition:all .25s;white-space:nowrap}
+#adminToggle:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(26,75,219,.4)}
+
+/* ══ MAIN LAYOUT ══ */
+.container{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:70px 20px 80px}
+.header{text-align:center;margin-bottom:28px;animation:fadeUp .8s ease both}
+.header-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);border-radius:99px;padding:6px 18px;margin-bottom:20px;font-size:.85rem;font-weight:700;color:var(--sky);letter-spacing:1px}
+body.light .header-badge{background:rgba(26,75,219,.1);color:var(--blue)}
+h1{font-size:clamp(1.9rem,5vw,3.2rem);font-weight:900;line-height:1.15;letter-spacing:-1px;background:linear-gradient(135deg,var(--text-main) 20%,var(--sky) 60%,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px}
+.subtitle{font-size:clamp(1rem,2.5vw,1.25rem);color:var(--muted);font-weight:500}
+.subtitle span{color:var(--gold2);font-weight:700}
+.main-card{width:100%;max-width:1000px;background:var(--card-bg);border:1px solid var(--border);border-radius:28px;backdrop-filter:blur(20px);padding:40px 36px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08);animation:fadeUp .8s .2s ease both}
+body.light .main-card{background:rgba(255,255,255,.8)}
+
+/* ══ STEPS ══ */
+.steps-track{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:36px}
+.step-indicator{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:rgba(148,163,184,.5);transition:color .3s}
+.step-indicator.active{color:var(--sky)}.step-indicator.done{color:var(--gold2)}
+.step-dot{width:28px;height:28px;border-radius:50%;border:2px solid rgba(148,163,184,.25);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;transition:all .3s}
+.step-indicator.active .step-dot{border-color:var(--sky);background:rgba(56,189,248,.15);color:var(--sky);box-shadow:0 0 14px rgba(56,189,248,.4)}
+.step-indicator.done .step-dot{border-color:var(--gold);background:rgba(245,158,11,.15);color:var(--gold)}
+.step-sep{width:28px;height:2px;background:rgba(255,255,255,.08);margin:0 4px;border-radius:2px}
+body.light .step-sep{background:rgba(26,75,219,.12)}
+
+/* ══ BUTTONS ══ */
+.btn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;align-items:start}
+.btn-wrap{position:relative}
+.sel-label{display:block;margin-bottom:7px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
+.main-btn{width:100%;padding:14px 16px;border-radius:var(--radius);border:1px solid rgba(56,189,248,.25);background:rgba(26,75,219,.15);color:var(--text-main);font-family:var(--font);font-size:.95rem;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:all .25s cubic-bezier(.2,.9,.2,1);display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.light .main-btn{background:rgba(26,75,219,.08);border-color:rgba(26,75,219,.2);color:#0b1a3d}
+.main-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(26,75,219,.08));opacity:0;transition:opacity .25s}
+.main-btn:hover:not(.disabled)::before{opacity:1}
+.main-btn:hover:not(.disabled){transform:translateY(-3px);border-color:rgba(56,189,248,.55);box-shadow:0 10px 30px rgba(56,189,248,.15)}
+.main-btn.selected{border-color:var(--gold);background:rgba(245,158,11,.12)}
+.main-btn.disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+.btn-arrow{font-size:12px;opacity:.5;transition:transform .25s;margin-inline-start:auto}
+.main-btn:hover:not(.disabled) .btn-arrow{opacity:1}
+.selection-tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:99px;font-size:.78rem;font-weight:700;color:var(--gold2);min-height:26px;opacity:0;transition:opacity .3s}
+.selection-tag.visible{opacity:1}
+
+/* ══ DROPDOWN ══ */
+.dropdown{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max(200px,130%);max-width:380px;background:rgba(12,22,55,.98);border:1px solid rgba(56,189,248,.2);border-radius:var(--radius);box-shadow:0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(20px);overflow:hidden;max-height:0;opacity:0;transition:max-height .4s cubic-bezier(.2,.9,.2,1),opacity .3s,padding .3s;z-index:200}
+body.light .dropdown{background:rgba(240,244,255,.98);border-color:rgba(26,75,219,.2)}
+.dropdown.open{max-height:400px;opacity:1;padding:8px}
+.list-btn{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--r-sm);border:none;background:transparent;color:var(--text-main);font-family:var(--font);font-size:.92rem;font-weight:600;cursor:pointer;text-align:right;direction:inherit;transition:all .18s;position:relative}
+.list-btn::before{content:"";position:absolute;inset:0;border-radius:var(--r-sm);background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(26,75,219,.06));opacity:0;transition:opacity .18s}
+.list-btn:hover::before{opacity:1}
+.list-btn:hover{transform:translateX(-3px);color:var(--sky)}
+html[dir=ltr] .list-btn:hover{transform:translateX(3px)}
+.list-btn-dot{width:7px;height:7px;border-radius:50%;background:var(--sky);opacity:.4;flex-shrink:0}
+.quiz-wrap{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;margin-top:8px}
+.final-btn{padding:16px 44px;border-radius:99px;border:none;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#fcd34d,#f59e0b);background-size:200% 100%;color:#78350f;font-family:var(--font);font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:12px;box-shadow:0 10px 36px rgba(245,158,11,.35);transition:all .35s cubic-bezier(.2,.9,.2,1);animation:btnShimmer 3s ease infinite}
+@keyframes btnShimmer{0%,100%{background-position:0%}50%{background-position:100%}}
+.final-btn:hover:not(.disabled){transform:translateY(-4px) scale(1.03);box-shadow:0 18px 50px rgba(245,158,11,.5)}
+.final-btn.disabled{opacity:.4;pointer-events:none;animation:none}
+.star-icon{font-size:20px;animation:starSpin 4s ease-in-out infinite}
+@keyframes starSpin{0%,85%,100%{transform:rotate(0) scale(1)}92%{transform:rotate(20deg) scale(1.2);filter:drop-shadow(0 0 6px gold)}}
+.final-quiz-dropdown{position:relative;width:100%;max-width:460px;margin-top:10px}
+.final-quiz-dropdown .dropdown{position:relative;top:auto;left:auto;transform:none;width:100%;max-width:100%}
+
+/* Exam list item share button */
+.exam-item-row{display:flex;align-items:center;width:100%}
+.exam-item-row .list-btn{flex:1}
+.exam-share-btn{flex-shrink:0;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:8px;padding:6px 10px;color:var(--sky);font-size:.75rem;font-weight:700;cursor:pointer;transition:all .2s;margin:4px 4px 4px 0;white-space:nowrap}
+.exam-share-btn:hover{background:rgba(56,189,248,.25);transform:scale(1.05)}
+
+/* ══ FOOTER ══ */
+.footer{margin-top:40px;text-align:center;color:rgba(148,163,184,.4);font-size:.8rem;animation:fadeUp .8s .5s ease both}
+
+/* ══ PIN OVERLAY ══ */
+#pinOverlay{position:fixed;inset:0;z-index:1900;background:rgba(5,10,30,.9);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#pinOverlay.open{opacity:1;pointer-events:all}
+.pin-card{width:min(400px,92vw);background:linear-gradient(160deg,#0f1d4a,#0a1430);border:1px solid rgba(56,189,248,.25);border-radius:24px;padding:36px 28px;box-shadow:0 30px 80px rgba(0,0,0,.7);text-align:center;transform:scale(.94);transition:transform .3s}
+#pinOverlay.open .pin-card{transform:scale(1)}
+.pin-lock-icon{font-size:2.8rem;margin-bottom:14px;animation:lockBounce 2s ease-in-out infinite}
+@keyframes lockBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pin-title{font-size:1.15rem;font-weight:800;color:var(--sky);margin-bottom:6px}
+.pin-sub{font-size:.82rem;color:var(--muted);margin-bottom:24px}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:22px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(56,189,248,.35);background:transparent;transition:all .2s}
+.pin-dot.filled{background:var(--sky);border-color:var(--sky);box-shadow:0 0 10px rgba(56,189,248,.5)}
+.pin-dot.error{background:var(--red);border-color:var(--red);animation:dotShake .35s ease}
+@keyframes dotShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pin-keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.pin-key{padding:13px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:#fff;font-family:var(--font);font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center}
+.pin-key:hover{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.35);transform:scale(1.06)}
+.pin-key:active{transform:scale(.96)}
+.pin-key.del{font-size:1rem;color:var(--muted)}.pin-key.del:hover{color:var(--red)}
+.pin-key.sym{color:rgba(148,163,184,.55);font-size:.95rem;border-color:rgba(255,255,255,.04);background:rgba(255,255,255,.025)}
+.pin-key.sym:hover{color:rgba(148,163,184,.8);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);transform:scale(1.03)}
+.pin-cancel-btn{margin-top:6px;background:none;border:none;color:var(--muted);font-family:var(--font);font-size:.85rem;cursor:pointer;padding:8px 20px;border-radius:99px;transition:color .2s}
+.pin-cancel-btn:hover{color:#fff}
+.pin-error-msg{font-size:.8rem;color:var(--red);margin-top:8px;min-height:18px;font-weight:600}
+.pin-attempts{font-size:.75rem;color:var(--muted);margin-top:4px}
+
+/* ══ ADMIN PANEL ══ */
+#adminPanel{position:fixed;inset:0;z-index:1800;background:rgba(5,10,30,.88);backdrop-filter:blur(8px);display:flex;align-items:stretch;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}
+#adminPanel.open{opacity:1;pointer-events:all}
+.ap-sidebar{width:min(820px,100vw);background:linear-gradient(160deg,#0d1a42,#09122e);border-left:1px solid rgba(56,189,248,.15);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.9,.2,1)}
+html[dir=ltr] .ap-sidebar{border-left:none;border-right:1px solid rgba(56,189,248,.15);transform:translateX(-100%)}
+#adminPanel.open .ap-sidebar{transform:translateX(0)}
+.ap-header{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.02);flex-shrink:0}
+.ap-header-title{display:flex;align-items:center;gap:10px}
+.ap-header-title h2{font-size:1.1rem;font-weight:800;color:var(--sky)}
+.ap-badge{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:700;color:var(--gold2)}
+.ap-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ap-close:hover{background:rgba(248,113,113,.2);border-color:rgba(248,113,113,.4)}
+.ap-tabs{display:flex;gap:4px;padding:14px 24px 0;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;overflow-x:auto}
+.ap-tab{padding:9px 18px;border-radius:10px 10px 0 0;border:none;background:transparent;color:var(--muted);font-family:var(--font);font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;border-bottom:2px solid transparent}
+.ap-tab.active{color:var(--sky);border-bottom-color:var(--sky);background:rgba(56,189,248,.07)}
+.ap-tab:hover:not(.active){color:#fff;background:rgba(255,255,255,.04)}
+.ap-body{flex:1;overflow-y:auto;padding:20px 24px}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.ap-section{margin-bottom:24px}
+.ap-section-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ap-row{display:grid;gap:10px;margin-bottom:14px}
+.ap-row.cols2{grid-template-columns:1fr 1fr}.ap-row.cols3{grid-template-columns:1fr 1fr 1fr}
+.ap-field{display:flex;flex-direction:column;gap:5px}
+.ap-field label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.ap-input{padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:var(--font);font-size:.88rem;outline:none;transition:all .2s;width:100%}
+.ap-input:focus{border-color:rgba(56,189,248,.5);box-shadow:0 0 0 3px rgba(56,189,248,.1)}
+.ap-select{padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(12,22,55,.95);color:#fff;font-family:var(--font);font-size:.88rem;outline:none;cursor:pointer;width:100%;transition:border-color .2s;appearance:none}
+.ap-select:focus{border-color:rgba(56,189,248,.5)}
+.ap-btn{padding:9px 20px;border-radius:9px;border:none;font-family:var(--font);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.ap-btn.primary{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;box-shadow:0 4px 14px rgba(26,75,219,.3)}
+.ap-btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(26,75,219,.4)}
+.ap-btn.danger{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:var(--red)}
+.ap-btn.danger:hover{background:rgba(248,113,113,.22)}
+.ap-btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--muted)}
+.ap-btn.ghost:hover{color:#fff;background:rgba(255,255,255,.1)}
+.ap-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ap-item{padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;transition:border-color .2s}
+.ap-item:hover{border-color:rgba(56,189,248,.2)}
+.ap-item-icon{font-size:18px;flex-shrink:0;width:28px;text-align:center}
+.ap-item-info{flex:1;min-width:0}
+.ap-item-name{font-size:.9rem;font-weight:700;color:#fff}
+.ap-item-meta{font-size:.75rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-item-actions{display:flex;gap:6px;flex-shrink:0}
+.ap-icon-btn{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s}
+.ap-icon-btn.del{background:rgba(248,113,113,.1);color:var(--red)}.ap-icon-btn.del:hover{background:rgba(248,113,113,.25)}
+.ap-empty{text-align:center;color:var(--muted);padding:20px;font-size:.88rem}
+.ap-divider{height:1px;background:rgba(255,255,255,.06);margin:18px 0}
+
+/* Confirm */
+#confirmModal{position:fixed;inset:0;z-index:2500;background:rgba(5,10,30,.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#confirmModal.open{opacity:1;pointer-events:all}
+.confirm-card{width:min(360px,90vw);background:linear-gradient(160deg,#0f1d4a,#0a1430);border:1px solid rgba(248,113,113,.3);border-radius:20px;padding:30px 28px;text-align:center;transform:scale(.95);transition:transform .25s}
+#confirmModal.open .confirm-card{transform:scale(1)}
+.confirm-icon{font-size:2.5rem;margin-bottom:12px}
+.confirm-title{font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:8px}
+.confirm-msg{font-size:.85rem;color:var(--muted);margin-bottom:22px}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+
+/* Share modal */
+#shareModal{position:fixed;inset:0;z-index:2600;background:rgba(5,10,30,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#shareModal.open{opacity:1;pointer-events:all}
+.share-card{width:min(400px,94vw);background:linear-gradient(160deg,#0f1d4a,#0a1430);border:1px solid rgba(56,189,248,.25);border-radius:24px;padding:32px 28px;text-align:center;transform:scale(.94);transition:transform .3s}
+#shareModal.open .share-card{transform:scale(1)}
+.share-title{font-size:1.1rem;font-weight:800;color:var(--sky);margin-bottom:6px}
+.share-sub{font-size:.82rem;color:var(--muted);margin-bottom:20px}
+.share-url-box{background:rgba(255,255,255,.06);border:1px solid rgba(56,189,248,.2);border-radius:10px;padding:10px 14px;font-size:.82rem;color:var(--sky);word-break:break-all;margin-bottom:16px;text-align:right;direction:ltr}
+.share-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.share-btn{padding:9px 20px;border-radius:99px;border:none;font-family:var(--font);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.share-btn.copy{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff}
+.share-btn.copy:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(26,75,219,.3)}
+.share-btn.close-s{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--muted)}
+.share-btn.close-s:hover{color:#fff}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,27,65,.96);border:1px solid rgba(56,189,248,.3);border-radius:99px;padding:10px 24px;color:var(--sky);font-weight:700;font-size:.88rem;z-index:3000;opacity:0;pointer-events:none;transition:all .35s;backdrop-filter:blur(12px);white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.success{border-color:rgba(52,211,153,.4);color:var(--green)}
+#toast.error{border-color:rgba(248,113,113,.4);color:var(--red)}
+
+@keyframes warnPulse{from{transform:scale(1)}to{transform:scale(1.12) rotate(5deg)}}
+@keyframes slideUpIn{from{opacity:0;transform:translateX(-50%) translateY(30px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes slideUpOut{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(30px)}}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:700px){
+  .main-card{padding:24px 16px}.btn-row{grid-template-columns:1fr 1fr}
+  #statsBar{grid-template-columns:1fr 1fr}.ap-row.cols3{grid-template-columns:1fr 1fr}
+  .ap-sidebar{width:100vw}
+}
+@media(max-width:420px){
+  .btn-row{grid-template-columns:1fr}.container{padding:60px 12px 80px}
+  .ap-row.cols2,.ap-row.cols3{grid-template-columns:1fr}
+  #statsBar{grid-template-columns:1fr 1fr;gap:8px}
+  .stat-num{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<!-- BLOCKED -->
+<div id="blockedScreen">
+  <div class="blocked-icon">🚫</div>
+  <div class="blocked-title">لقد دخلت منطقة محظورة</div>
+  <div class="blocked-sub">سوف تُحرم من المشاركة في الامتحانات<br>أغلق هذه النافذة فوراً</div>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div id="splashRings"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+  <img id="splashLogo" src="ana.webp" alt="logo">
+  <div class="splash-text" data-ar="مرحبًا بكم في منصة الاختبارات التفاعلية" data-en="Welcome to the Interactive Exams Platform">مرحبًا بكم في منصة الاختبارات التفاعلية</div>
+  <div class="splash-sub" data-ar="مستر علاء بركة" data-en="Mr. Alaa Baraka">مستر علاء بركة</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  <audio id="welcomeAudio" preload="auto"><source src="https://cdn.pixabay.com/audio/2022/03/15/audio_5c9f4e02d4.mp3" type="audio/mpeg"></audio>
+</div>
+
+<!-- TOP CONTROLS -->
+<div id="topControls">
+  <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل الوضع">🌙</button>
+  <button class="ctrl-btn" id="langToggle"><span id="langAR" class="active">AR</span>&nbsp;|&nbsp;<span id="langEN">EN</span></button>
+  <button class="ctrl-btn" id="greetBtn" onclick="openWelcomeModal()" title="تغيير الاسم">👤</button>
+</div>
+
+<!-- ADMIN TOGGLE -->
+<button id="adminToggle" onclick="tryOpenAdmin()">⚙ <span data-ar="لوحة الإدارة" data-en="Admin Panel">لوحة الإدارة</span></button>
+
+<!-- WELCOME MODAL -->
+<div id="welcomeModal">
+  <div class="wm-card">
+    <div class="wm-icon">👋</div>
+    <div class="wm-title" data-ar="أهلاً وسهلاً!" data-en="Welcome!">أهلاً وسهلاً!</div>
+    <div class="wm-sub" data-ar="أدخل اسمك لتجربة مخصصة" data-en="Enter your name for a personalized experience">أدخل اسمك لتجربة مخصصة</div>
+    <input class="wm-input" id="studentNameInput" type="text" placeholder="اكتب اسمك هنا..." maxlength="40">
+    <button class="wm-btn" onclick="saveStudentName()" data-ar="ابدأ الآن 🚀" data-en="Start Now 🚀">ابدأ الآن 🚀</button>
+    <button class="wm-skip" onclick="closeWelcomeModal()" data-ar="تخطي" data-en="Skip">تخطي</button>
+  </div>
+</div>
+
+<!-- WARNING OVERLAY (shows before PIN) -->
+<div id="warningOverlay" style="position:fixed;inset:0;z-index:1850;background:rgba(5,5,15,.97);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s">
+  <div style="width:min(420px,94vw);background:linear-gradient(160deg,#1a0a0a,#2a0d0d);border:2px solid rgba(248,113,113,.5);border-radius:24px;padding:36px 30px;text-align:center;box-shadow:0 0 60px rgba(248,113,113,.2),0 30px 80px rgba(0,0,0,.8);transform:scale(.94);transition:transform .3s" id="warningCard">
+    <div style="font-size:3.5rem;margin-bottom:16px;animation:warnPulse 1s ease-in-out infinite alternate">⛔</div>
+    <div id="warnTitle" style="font-size:1.4rem;font-weight:900;color:#f87171;margin-bottom:14px"></div>
+    <div id="warnSub1" style="font-size:1rem;color:#fca5a5;font-weight:700;margin-bottom:10px;line-height:1.6"></div>
+    <div style="font-size:.88rem;color:#94a3b8;line-height:1.8;margin-bottom:24px">
+      <span id="warnBody1"></span><br>
+      <span id="warnBody2" style="color:#f87171;font-weight:800"></span><br>
+      <span id="warnBody3" style="color:#fcd34d;font-weight:700"></span>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button id="warnCloseBtn" onclick="closeWarning()" style="padding:12px 32px;border-radius:99px;border:none;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-family:var(--font);font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(239,68,68,.4);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"></button>
+      <button id="warnAdminBtn" onclick="proceedToPin()" style="padding:12px 28px;border-radius:99px;border:1px solid rgba(56,189,248,.3);background:rgba(56,189,248,.08);color:#38bdf8;font-family:var(--font);font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(56,189,248,.15)'" onmouseout="this.style.background='rgba(56,189,248,.08)'"></button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div id="pinOverlay">
+  <div class="pin-card">
+    <div class="pin-lock-icon">🔐</div>
+    <div class="pin-title">منطقة محمية</div>
+    <div class="pin-sub">أدخل رمز PIN للمتابعة</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+      <div class="pin-dot" id="pd4"></div><div class="pin-dot" id="pd5"></div>
+    </div>
+    <div class="pin-keypad">
+      <button class="pin-key sym" onclick="pinPress('A')">A</button><button class="pin-key" onclick="pinPress('7')">7</button><button class="pin-key sym" onclick="pinPress('#')">#</button><button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button><button class="pin-key sym" onclick="pinPress('@')">@</button><button class="pin-key" onclick="pinPress('2')">2</button><button class="pin-key sym" onclick="pinPress('B')">B</button>
+      <button class="pin-key sym" onclick="pinPress('*')">*</button><button class="pin-key" onclick="pinPress('9')">9</button><button class="pin-key" onclick="pinPress('5')">5</button><button class="pin-key sym" onclick="pinPress('!')">!</button>
+      <button class="pin-key sym" onclick="pinPress('C')">C</button><button class="pin-key" onclick="pinPress('3')">3</button><button class="pin-key sym" onclick="pinPress('%')">%</button><button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key sym" onclick="pinPress('$')">$</button><button class="pin-key" onclick="pinPress('6')">6</button><button class="pin-key" onclick="pinPress('0')">0</button><button class="pin-key sym" onclick="pinPress('D')">D</button>
+      <button class="pin-key del" style="grid-column:span 2" onclick="pinBackspace()">⌫</button><button class="pin-key del" style="grid-column:span 2" onclick="pinClear()">✕</button>
+    </div>
+    <div class="pin-error-msg" id="pinError"></div>
+    <div class="pin-attempts" id="pinAttempts"></div>
+    <button class="pin-cancel-btn" onclick="closePinModal()">إلغاء</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <div class="ap-sidebar">
+    <div class="ap-header">
+      <div class="ap-header-title">
+        <h2>⚙ لوحة الإدارة</h2>
+        <span class="ap-badge">مستر علاء بركة</span>
+      </div>
+      <button class="ap-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="ap-tabs">
+      <button class="ap-tab active" onclick="switchTab('stages')">المراحل</button>
+      <button class="ap-tab" onclick="switchTab('grades')">الصفوف</button>
+      <button class="ap-tab" onclick="switchTab('subjects')">المواد</button>
+      <button class="ap-tab" onclick="switchTab('exams')">الاختبارات</button>
+    </div>
+    <div class="ap-body">
+      <!-- STAGES -->
+      <div class="tab-pane active" id="tab-stages">
+        <div class="ap-section">
+          <div class="ap-section-title">إضافة مرحلة جديدة</div>
+          <div class="ap-row cols3">
+            <div class="ap-field"><label>المفتاح</label><input class="ap-input" id="newStageKey" placeholder="e.g. uni"></div>
+            <div class="ap-field"><label>عربي</label><input class="ap-input" id="newStageAr" placeholder="جامعي"></div>
+            <div class="ap-field"><label>English</label><input class="ap-input" id="newStageEn" placeholder="University"></div>
+          </div>
+          <button class="ap-btn primary" onclick="addStage()">+ إضافة المرحلة</button>
+        </div>
+        <div class="ap-divider"></div>
+        <div class="ap-section"><div class="ap-section-title">المراحل الحالية</div><div class="ap-list" id="stagesList"></div></div>
+      </div>
+      <!-- GRADES -->
+      <div class="tab-pane" id="tab-grades">
+        <div class="ap-section">
+          <div class="ap-section-title">إضافة صف دراسي</div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>المرحلة</label><select class="ap-select" id="newGradeStage"></select></div>
+            <div class="ap-field"><label>المفتاح</label><input class="ap-input" id="newGradeKey" placeholder="e.g. 13"></div>
+          </div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>عربي</label><input class="ap-input" id="newGradeAr" placeholder="الرابع الثانوي"></div>
+            <div class="ap-field"><label>English</label><input class="ap-input" id="newGradeEn" placeholder="Grade 13"></div>
+          </div>
+          <button class="ap-btn primary" onclick="addGrade()">+ إضافة الصف</button>
+        </div>
+        <div class="ap-divider"></div>
+        <div class="ap-section">
+          <div class="ap-section-title">عرض حسب المرحلة</div>
+          <select class="ap-select" id="filterGradeStage" onchange="renderGradesList()" style="margin-bottom:12px;max-width:200px"></select>
+          <div class="ap-list" id="gradesList"></div>
+        </div>
+      </div>
+      <!-- SUBJECTS -->
+      <div class="tab-pane" id="tab-subjects">
+        <div class="ap-section">
+          <div class="ap-section-title">إضافة مادة</div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>المرحلة</label><select class="ap-select" id="newSubjectStage"></select></div>
+            <div class="ap-field"><label>المفتاح</label><input class="ap-input" id="newSubjectKey" placeholder="e.g. chem2"></div>
+          </div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>عربي</label><input class="ap-input" id="newSubjectAr" placeholder="كيمياء عضوية"></div>
+            <div class="ap-field"><label>English</label><input class="ap-input" id="newSubjectEn" placeholder="Organic Chemistry"></div>
+          </div>
+          <button class="ap-btn primary" onclick="addSubject()">+ إضافة المادة</button>
+        </div>
+        <div class="ap-divider"></div>
+        <div class="ap-section">
+          <div class="ap-section-title">عرض حسب المرحلة</div>
+          <select class="ap-select" id="filterSubjectStage" onchange="renderSubjectsList()" style="margin-bottom:12px;max-width:200px"></select>
+          <div class="ap-list" id="subjectsList"></div>
+        </div>
+      </div>
+      <!-- EXAMS -->
+      <div class="tab-pane" id="tab-exams">
+        <div class="ap-section">
+          <div class="ap-section-title">إضافة اختبار جديد</div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>المرحلة</label><select class="ap-select" id="newExamStage" onchange="refreshExamGrades()"></select></div>
+            <div class="ap-field"><label>الصف</label><select class="ap-select" id="newExamGrade" onchange="refreshExamSubjects()"></select></div>
+          </div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>الفصل</label><select class="ap-select" id="newExamTerm"></select></div>
+            <div class="ap-field"><label>المادة</label><select class="ap-select" id="newExamSubject"></select></div>
+          </div>
+          <div class="ap-row cols2">
+            <div class="ap-field"><label>اسم الاختبار (عربي)</label><input class="ap-input" id="newExamAr" placeholder="النموذج الأول"></div>
+            <div class="ap-field"><label>Exam Name (English)</label><input class="ap-input" id="newExamEn" placeholder="Quiz 1"></div>
+          </div>
+          <div class="ap-row"><div class="ap-field"><label>رابط الاختبار (URL)</label><input class="ap-input" id="newExamURL" type="url" placeholder="https://..."></div></div>
+          <button class="ap-btn primary" onclick="addExam()">+ إضافة الاختبار</button>
+        </div>
+        <div class="ap-divider"></div>
+        <div class="ap-section">
+          <div class="ap-section-title">فلترة الاختبارات</div>
+          <div class="ap-row cols2" style="margin-bottom:0">
+            <select class="ap-select" id="filterExamStage" onchange="refreshFilterExam()"></select>
+            <select class="ap-select" id="filterExamGrade" onchange="refreshFilterExamSubj()"></select>
+          </div>
+          <div class="ap-row cols2" style="margin-bottom:10px">
+            <select class="ap-select" id="filterExamTerm" onchange="renderExamsList()"></select>
+            <select class="ap-select" id="filterExamSubject" onchange="renderExamsList()"></select>
+          </div>
+          <div class="ap-list" id="examsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirmModal">
+  <div class="confirm-card">
+    <div class="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">هل أنت متأكد؟</div>
+    <div class="confirm-msg" id="confirmMsg">لا يمكن التراجع.</div>
+    <div class="confirm-btns">
+      <button class="ap-btn danger" id="confirmOk">تأكيد الحذف</button>
+      <button class="ap-btn ghost" onclick="closeConfirm()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="shareModal">
+  <div class="share-card">
+    <div style="font-size:2.4rem;margin-bottom:12px">📤</div>
+    <div class="share-title" id="shareTitle">مشاركة الاختبار</div>
+    <div class="share-sub" id="shareSubName"></div>
+    <div class="share-url-box" id="shareUrlBox"></div>
+    <div class="share-btns">
+      <button class="share-btn copy" onclick="copyShareUrl()">📋 نسخ الرابط</button>
+      <button class="share-btn close-s" onclick="closeShare()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="container">
+  <div class="header">
+    <div class="header-badge" data-ar="✦ منصة تعليمية تفاعلية" data-en="✦ Interactive Learning Platform">✦ منصة تعليمية تفاعلية</div>
+    <h1 data-ar="منصة الاختبارات التفاعلية" data-en="Interactive Exams Platform">منصة الاختبارات التفاعلية</h1>
+    <p class="subtitle">من إعداد <span id="subtitleName">مستر علاء بركة</span></p>
+  </div>
+
+  <!-- GREETING BANNER -->
+  <div id="greetBanner">
+    <div class="gb-avatar">🎓</div>
+    <div class="gb-text">
+      <div class="gb-name" id="greetName"></div>
+      <div class="gb-sub" data-ar="أهلاً بك في منصة الاختبارات التفاعلية" data-en="Welcome to the Interactive Exams Platform">أهلاً بك في منصة الاختبارات التفاعلية</div>
+    </div>
+    <button class="gb-close" onclick="clearStudentName()">✕</button>
+  </div>
+
+  <!-- STATS BAR -->
+  <div id="statsBar">
+    <div class="stat-card"><div class="stat-num" id="statStages">0</div><div class="stat-lbl" data-ar="مرحلة" data-en="Stages">مرحلة</div></div>
+    <div class="stat-card"><div class="stat-num" id="statSubjects">0</div><div class="stat-lbl" data-ar="مادة" data-en="Subjects">مادة</div></div>
+    <div class="stat-card"><div class="stat-num" id="statExams">0</div><div class="stat-lbl" data-ar="اختبار" data-en="Exams">اختبار</div></div>
+    <div class="stat-card"><div class="stat-num" id="statGrades">0</div><div class="stat-lbl" data-ar="صف دراسي" data-en="Grades">صف دراسي</div></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div id="searchWrap">
+    <span id="searchIcon">🔍</span>
+    <input id="searchInput" type="text" placeholder="ابحث عن أي اختبار..." autocomplete="off">
+    <div id="searchResults"></div>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="main-card">
+    <div class="steps-track" id="stepsTrack">
+      <div class="step-indicator active" id="step1"><div class="step-dot">١</div><span data-ar="المرحلة" data-en="Stage">المرحلة</span></div>
+      <div class="step-sep"></div>
+      <div class="step-indicator" id="step2"><div class="step-dot">٢</div><span data-ar="الصف" data-en="Grade">الصف</span></div>
+      <div class="step-sep"></div>
+      <div class="step-indicator" id="step3"><div class="step-dot">٣</div><span data-ar="الفصل" data-en="Term">الفصل</span></div>
+      <div class="step-sep"></div>
+      <div class="step-indicator" id="step4"><div class="step-dot">٤</div><span data-ar="المادة" data-en="Subject">المادة</span></div>
+      <div class="step-sep"></div>
+      <div class="step-indicator" id="step5"><div class="step-dot">٥</div><span data-ar="الاختبار" data-en="Quiz">الاختبار</span></div>
+    </div>
+    <div class="btn-row">
+      <div class="btn-wrap">
+        <label class="sel-label" data-ar="المرحلة الدراسية" data-en="Stage">المرحلة الدراسية</label>
+        <button id="btnStage" class="main-btn"><span>🏫</span><span id="btnStageText" data-ar="اختر المرحلة" data-en="Select Stage">اختر المرحلة</span><span class="btn-arrow">▾</span></button>
+        <div id="stageSelection" class="selection-tag"></div>
+        <div id="stageDropdown" class="dropdown"></div>
+      </div>
+      <div class="btn-wrap">
+        <label class="sel-label" data-ar="الصف الدراسي" data-en="Grade">الصف الدراسي</label>
+        <button id="btnGrade" class="main-btn disabled"><span>📚</span><span id="btnGradeText" data-ar="اختر الصف" data-en="Select Grade">اختر الصف</span><span class="btn-arrow">▾</span></button>
+        <div id="gradeSelection" class="selection-tag"></div>
+        <div id="gradeDropdown" class="dropdown"></div>
+      </div>
+      <div class="btn-wrap">
+        <label class="sel-label" data-ar="الفصل الدراسي" data-en="Term">الفصل الدراسي</label>
+        <button id="btnTerm" class="main-btn disabled"><span>📅</span><span id="btnTermText" data-ar="اختر الفصل" data-en="Select Term">اختر الفصل</span><span class="btn-arrow">▾</span></button>
+        <div id="termSelection" class="selection-tag"></div>
+        <div id="termDropdown" class="dropdown"></div>
+      </div>
+      <div class="btn-wrap">
+        <label class="sel-label" data-ar="المادة الدراسية" data-en="Subject">المادة الدراسية</label>
+        <button id="btnSubject" class="main-btn disabled"><span>✏️</span><span id="btnSubjectText" data-ar="اختر المادة" data-en="Select Subject">اختر المادة</span><span class="btn-arrow">▾</span></button>
+        <div id="subjectSelection" class="selection-tag"></div>
+        <div id="subjectDropdown" class="dropdown"></div>
+      </div>
+      <div class="quiz-wrap">
+        <button id="btnQuiz" class="final-btn disabled"><span class="star-icon">⭐</span><span id="btnQuizText" data-ar="اختر الاختبار" data-en="Choose Quiz">اختر الاختبار</span></button>
+        <div class="final-quiz-dropdown"><div id="examList" class="dropdown"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><p data-ar="© منصة الاختبارات التفاعلية – مستر علاء بركة" data-en="© Interactive Exams Platform – Mr. Alaa Baraka">© منصة الاختبارات التفاعلية – مستر علاء بركة</p></div>
+</div>
+
+<!-- CERTIFICATE MODAL -->
+<div id="certModal" style="position:fixed;inset:0;z-index:2700;background:rgba(5,10,30,.95);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s;padding:16px">
+  <div style="width:min(780px,100%);max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
+    <!-- Input form -->
+    <div id="certForm" style="background:linear-gradient(160deg,#0f1d4a,#0a1430);border:1px solid rgba(56,189,248,.25);border-radius:24px;padding:32px 28px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <div>
+          <div id="certModalTitle" style="font-size:1.2rem;font-weight:800;color:#38bdf8;margin-bottom:4px"></div>
+          <div id="certModalSub" style="font-size:.82rem;color:#94a3b8"></div>
+        </div>
+        <button onclick="closeCert()" style="width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='rgba(248,113,113,.2)'" onmouseout="this.style.background='rgba(255,255,255,.06)'">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label id="certLblName" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8"></label>
+          <input id="certName" class="ap-input" type="text">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label id="certLblExam" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8"></label>
+          <input id="certExam" class="ap-input" type="text">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label id="certLblScore" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8"></label>
+          <input id="certScore" class="ap-input" type="text">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label id="certLblDate" style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8"></label>
+          <input id="certDate" class="ap-input" type="date">
+        </div>
+      </div>
+      <button id="certGenerateBtn" onclick="generateCert()" style="width:100%;padding:13px;border-radius:99px;border:none;background:linear-gradient(135deg,#1a4bdb,#38bdf8);color:#fff;font-family:var(--font);font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(26,75,219,.3);transition:all .25s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"></button>
+    </div>
+    <!-- Certificate preview -->
+    <div id="certPreview" style="display:none">
+      <div id="certContent" style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)"></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+        <button id="certPrintBtn" onclick="printCert()" style="padding:12px 28px;border-radius:99px;border:none;background:linear-gradient(135deg,#059669,#34d399);color:#fff;font-family:var(--font);font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(5,150,105,.3);transition:all .25s;display:flex;align-items:center;gap:8px" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"></button>
+        <button id="certEditBtn" onclick="$('certPreview').style.display='none';$('certForm').style.display='block'" style="padding:12px 24px;border-radius:99px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:#fff;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s"></button>
+        <button id="certCloseBtn2" onclick="closeCert()" style="padding:12px 24px;border-radius:99px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#94a3b8;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Certificate Trigger Button (bottom right) -->
+<button id="certTrigger" onclick="openCert()" style="position:fixed;bottom:24px;right:24px;z-index:1500;background:linear-gradient(135deg,#059669,#34d399);border:none;border-radius:99px;padding:11px 22px;color:#fff;font-family:var(--font);font-weight:800;font-size:.88rem;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(5,150,105,.35);transition:all .25s;white-space:nowrap" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">🎓 <span id="certTriggerText"></span></button>
+
+<script>
+/* ══ SOUND EFFECTS ══ */
+const AC = window.AudioContext || window.webkitAudioContext;
+let _ac;
+function getAC(){ if(!_ac) try{_ac=new AC();}catch(e){} return _ac; }
+function playTone(freq,dur,type='sine',vol=0.15){
+  const ac=getAC(); if(!ac) return;
+  try{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime);
+    g.gain.setValueAtTime(vol,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+    o.start();o.stop(ac.currentTime+dur);
+  }catch(e){}
+}
+function playSelect(){ playTone(660,.12,'sine',.12); setTimeout(()=>playTone(880,.1,'sine',.1),80); }
+function playSuccess(){ [523,659,784].forEach((f,i)=>setTimeout(()=>playTone(f,.15,'sine',.1),i*80)); }
+function playError(){ playTone(200,.4,'sawtooth',.1); }
+
+/* ══ THEME ══ */
+let isDark=true;
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.classList.toggle('light',!isDark);
+  $('themeBtn').textContent=isDark?'🌙':'☀️';
+  localStorage.setItem('theme_v1',isDark?'dark':'light');
+}
+function loadTheme(){
+  const t=localStorage.getItem('theme_v1');
+  if(t==='light'){ isDark=false; document.body.classList.add('light'); $('themeBtn').textContent='☀️'; }
+}
+
+/* ══ SECURITY ══ */
+const _h=s=>[...s].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,0).toString(16);
+const PIN_HASH=_h('201271');
+const BLOCK_KEY='adminBlocked_v1';
+function isBlocked(){return!!localStorage.getItem(BLOCK_KEY);}
+function blockDevice(){ localStorage.setItem(BLOCK_KEY,'1'); const bs=$('blockedScreen'); bs.classList.add('show'); const at=$('adminToggle'); if(at)at.style.display='none'; }
+
+let pinBuffer='',pinUnlocked=false;
+function updateWarningLang(){
+  const ar=lang==='ar';
+  const el=id=>document.getElementById(id);
+  if(!el('warnTitle'))return;
+  el('warnTitle').textContent    = ar?'تحذير شديد':'Strict Warning';
+  el('warnSub1').textContent     = ar?'هذه المنطقة محمية ومخصصة للمشرف فقط':'This area is protected and for the supervisor only';
+  el('warnBody1').textContent    = ar?'أي محاولة للدخول أو العبث بهذه المنطقة':'Any attempt to access or tamper with this area';
+  el('warnBody2').textContent    = ar?'سيؤدي إلى حظرك نهائياً من المشاركة في جميع الامتحانات':'will result in a permanent ban from all exams';
+  el('warnBody3').textContent    = ar?'أغلق هذه النافذة فوراً إذا لم تكن المشرف':'Close this window immediately if you are not the supervisor';
+  el('warnCloseBtn').textContent = ar?'🚪 إغلاق فوراً':'🚪 Close Now';
+  el('warnAdminBtn').textContent = ar?'🔐 أنا المشرف':'🔐 I am the Supervisor';
+}
+function tryOpenAdmin(){ if(isBlocked()){$('blockedScreen').classList.add('show');return;} if(pinUnlocked){openAdminPanel();return;} updateWarningLang(); const ov=$('warningOverlay'); ov.style.opacity='1';ov.style.pointerEvents='all'; setTimeout(()=>{$('warningCard').style.transform='scale(1)';},20); }
+function closeWarning(){ const ov=$('warningOverlay'); ov.style.opacity='0';ov.style.pointerEvents='none'; $('warningCard').style.transform='scale(.94)'; }
+function proceedToPin(){ closeWarning(); setTimeout(()=>openPinModal(),300); }
+function openPinModal(){ pinBuffer='';updatePinDots();$('pinError').textContent='';$('pinAttempts').textContent='';$('pinOverlay').classList.add('open'); }
+function closePinModal(){ $('pinOverlay').classList.remove('open');pinBuffer='';updatePinDots(); }
+function pinPress(d){ if(pinBuffer.length>=6)return; pinBuffer+=d;updatePinDots(); playTone(440,.08,'sine',.08); if(pinBuffer.length===6)setTimeout(checkPin,120); }
+function pinBackspace(){ pinBuffer=pinBuffer.slice(0,-1);updatePinDots();$('pinError').textContent=''; }
+function pinClear(){ pinBuffer='';updatePinDots();$('pinError').textContent=''; }
+function updatePinDots(){ for(let i=0;i<6;i++){const d=$('pd'+i);d.classList.remove('filled','error');if(i<pinBuffer.length)d.classList.add('filled');} }
+function checkPin(){
+  if(_h(pinBuffer)===PIN_HASH){
+    pinUnlocked=true; playSuccess();
+    for(let i=0;i<6;i++){const d=$('pd'+i);d.classList.add('filled');d.style.background='#34d399';d.style.borderColor='#34d399';}
+    setTimeout(()=>{closePinModal();openAdminPanel();},500);
+  } else {
+    playError();
+    for(let i=0;i<6;i++){const d=$('pd'+i);d.classList.remove('filled');d.classList.add('error');}
+    $('pinError').textContent='❌ لقد دخلت منطقة محظورة — سيتم حظرك فوراً';
+    $('pinAttempts').textContent='⛔ سوف تُحرم من المشاركة في الامتحانات';
+    setTimeout(()=>{closePinModal();blockDevice();},1800);
+  }
+}
+
+/* ══ DATA ══ */
+const DEFAULT_DATA={
+  stages:[{key:'kg',ar:'رياض أطفال',en:'Kindergarten'},{key:'primary',ar:'ابتدائي',en:'Primary'},{key:'prep',ar:'إعدادي',en:'Preparatory'},{key:'sec',ar:'ثانوي',en:'Secondary'}],
+  grades:{
+    kg:[{key:'kg1',ar:'KG1',en:'KG1'},{key:'kg2',ar:'KG2',en:'KG2'}],
+    primary:[{key:'1',ar:'الأول',en:'First'},{key:'2',ar:'الثاني',en:'Second'},{key:'3',ar:'الثالث',en:'Third'},{key:'4',ar:'الرابع',en:'Fourth'},{key:'5',ar:'الخامس',en:'Fifth'},{key:'6',ar:'السادس',en:'Sixth'}],
+    prep:[{key:'7',ar:'الأول الإعدادي',en:'Grade 7'},{key:'8',ar:'الثاني الإعدادي',en:'Grade 8'},{key:'9',ar:'الثالث الإعدادي',en:'Grade 9'}],
+    sec:[{key:'10',ar:'الأول الثانوي',en:'Grade 10'},{key:'11',ar:'الثاني الثانوي',en:'Grade 11'},{key:'12',ar:'الثالث الثانوي',en:'Grade 12'}]
+  },
+  terms:[{key:'t1',ar:'الفصل الأول',en:'Term 1'},{key:'t2',ar:'الفصل الثاني',en:'Term 2'}],
+  subjects:{
+    kg:[{key:'arab',ar:'لغة عربية',en:'Arabic'},{key:'math',ar:'رياضيات',en:'Mathematics'},{key:'eng',ar:'لغة إنجليزية',en:'English'}],
+    primary:[{key:'arab',ar:'لغة عربية',en:'Arabic'},{key:'eng',ar:'لغة إنجليزية',en:'English'},{key:'math',ar:'رياضيات',en:'Mathematics'},{key:'sci',ar:'علوم',en:'Science'},{key:'studies',ar:'الدراسات',en:'Social Studies'}],
+    prep:[{key:'arab',ar:'لغة عربية',en:'Arabic'},{key:'eng',ar:'لغة إنجليزية',en:'English'},{key:'math',ar:'رياضيات',en:'Mathematics'},{key:'sci',ar:'علوم',en:'Science'},{key:'studies',ar:'الدراسات',en:'Social Studies'}],
+    sec:[{key:'arab',ar:'لغة عربية',en:'Arabic'},{key:'eng',ar:'لغة إنجليزية',en:'English'},{key:'french',ar:'لغة فرنسية',en:'French'},{key:'math',ar:'رياضيات',en:'Mathematics'},{key:'integrated_sci',ar:'علوم متكاملة',en:'Integrated Science'},{key:'phys',ar:'فيزياء',en:'Physics'},{key:'chem',ar:'كيمياء',en:'Chemistry'},{key:'bio',ar:'أحياء',en:'Biology'},{key:'hist',ar:'تاريخ',en:'History'},{key:'geo',ar:'جغرافيا',en:'Geography'},{key:'phil',ar:'فلسفة',en:'Philosophy'}]
+  },
+  exams:{
+    kg:{kg1:{math:{t1:[{ar:'الأعداد من 1 إلى 10',en:'Numbers 1-10',url:'https://anaquiz.gt.tc/kg/1/math_t1_numbers.html'}]},arab:{t1:[{ar:'حروف الهجاء',en:'Alphabet Letters',url:'#'}]},eng:{t1:[{ar:'الحروف الإنجليزية',en:'English Letters',url:'#'}]}}},
+    primary:{'3':{math:{t1:[{ar:'النموذج الأول',en:'Quiz 1',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz1.html'},{ar:'النموذج الثاني',en:'Quiz 2',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz2.html'},{ar:'النموذج الثالث',en:'Quiz 3',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz3.html'},{ar:'النموذج الرابع',en:'Quiz 4',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz4.html'},{ar:'النموذج الخامس',en:'Quiz 5',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz5.html'},{ar:'النموذج السادس',en:'Quiz 6',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz6.html'},{ar:'النموذج السابع',en:'Quiz 7',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz7.html'},{ar:'النموذج الثامن',en:'Quiz 8',url:'https://anaquiz.gt.tc/primary/3/1/m/quiz8.html'},{ar:'جدول الضرب',en:'Multiplication Table',url:'https://anaquiz.gt.tc/primary/3/1/m/Table.html'},{ar:'المصفوفات',en:'Arrays',url:'https://anaquiz.gt.tc/primary/3/1/m/Arrays_Grade3_Interactive.html'},{ar:'المصفوفات والجمع المتكرر',en:'Arrays & Repeated Addition',url:'https://anaquiz.gt.tc/primary/3/1/m/Arrays_Repeated_Addition_Multiplication.html'},{ar:'خاصية التبديل',en:'Commutative Property',url:'https://anaquiz.gt.tc/primary/3/1/m/Commutative_Property_Arrays_Grade3_English.html'},{ar:'مسائل لفظية على الضرب',en:'Word Problems',url:'https://anaquiz.gt.tc/primary/3/1/m/prob.html'},{ar:'مضاعفات العددين 2 و 3',en:'Multiples of 2 and 3',url:'https://anaquiz.gt.tc/primary/3/1/m/Multiples%20of%202%20and%203.html'}]}}},
+    prep:{'8':{math:{t1:[{ar:'المعادلات',en:'Equations',url:'https://anaquiz.gt.tc/prep/8/math_t1_equations.html'}]},studies:{t1:[{ar:'الحضارة الإسلامية',en:'Islamic Civilization',url:'#'}]}}},
+    sec:{'10':{math:{t1:[{ar:'الزوايا المنتسبة عربى',en:'Related Angles (Ar)',url:'https://anaquiz.gt.tc/sec/1/1/m/Related_Angles_Ar.html'},{ar:'الزوايا المنتسبة لغات',en:'Related Angles (En)',url:'https://anaquiz.gt.tc/sec/1/1/m/Related_Angles.html'}]},phys:{t1:[{ar:'الحركة',en:'Motion',url:'https://anaquiz.gt.tc/sec/10/phys_t1_motion.html'}]}}}
+  }
+};
+function loadDATA(){ try{const s=localStorage.getItem('siteData_v2');return s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULT_DATA));}catch{return JSON.parse(JSON.stringify(DEFAULT_DATA));} }
+function saveDATA(){ localStorage.setItem('siteData_v2',JSON.stringify(DATA)); updateStats(); }
+let DATA=loadDATA();
+let state={stage:null,grade:null,term:null,subject:null};
+let lang='ar';
+let welcomePlayed=!!sessionStorage.getItem('welcome_played');
+const $=id=>document.getElementById(id);
+
+/* ══ STATS ══ */
+function updateStats(){
+  $('statStages').textContent=DATA.stages.length;
+  const totalSubj=Object.values(DATA.subjects).reduce((a,v)=>a+v.length,0);
+  $('statSubjects').textContent=totalSubj;
+  const totalGrades=Object.values(DATA.grades).reduce((a,v)=>a+v.length,0);
+  $('statGrades').textContent=totalGrades;
+  let totalExams=0;
+  Object.values(DATA.exams).forEach(g=>Object.values(g).forEach(gr=>Object.values(gr).forEach(sb=>Object.values(sb).forEach(tm=>totalExams+=tm.length))));
+  $('statExams').textContent=totalExams;
+}
+
+/* ══ STUDENT NAME ══ */
+let studentName='';
+function openWelcomeModal(){ $('welcomeModal').classList.add('open'); setTimeout(()=>$('studentNameInput').focus(),400); }
+function closeWelcomeModal(){ $('welcomeModal').classList.remove('open'); }
+function saveStudentName(){
+  const n=$('studentNameInput').value.trim();
+  if(!n){showToast(lang==='ar'?'يرجى إدخال اسمك':'Please enter your name','error');return;}
+  studentName=n; localStorage.setItem('studentName',n);
+  closeWelcomeModal(); showGreeting(); playSuccess();
+}
+function showGreeting(){
+  if(!studentName) return;
+  $('greetName').textContent=(lang==='ar'?'مرحباً، ':'Hello, ')+studentName+' 🎓';
+  $('greetBanner').classList.add('show');
+}
+function clearStudentName(){ studentName=''; localStorage.removeItem('studentName'); $('greetBanner').classList.remove('show'); }
+function loadStudentName(){ studentName=localStorage.getItem('studentName')||''; if(studentName) showGreeting(); else setTimeout(openWelcomeModal,3500); }
+
+/* ══ SEARCH ══ */
+function buildSearchIndex(){
+  const results=[];
+  DATA.stages.forEach(st=>{
+    (DATA.grades[st.key]||[]).forEach(gr=>{
+      (DATA.subjects[st.key]||[]).forEach(sb=>{
+        DATA.terms.forEach(tm=>{
+          ((DATA.exams?.[st.key]?.[gr.key]?.[sb.key]?.[tm.key])||[]).forEach(ex=>{
+            results.push({name:ex.ar,nameEn:ex.en,url:ex.url,stage:lang==='ar'?st.ar:st.en,grade:lang==='ar'?gr.ar:gr.en,term:lang==='ar'?tm.ar:tm.en,subject:lang==='ar'?sb.ar:sb.en});
+          });
+        });
+      });
+    });
+  });
+  return results;
+}
+$('searchInput').addEventListener('input',function(){
+  const q=this.value.trim().toLowerCase();
+  const res=$('searchResults');
+  if(!q){res.classList.remove('open');return;}
+  const idx=buildSearchIndex();
+  const matches=idx.filter(r=>r.name.includes(q)||r.nameEn.toLowerCase().includes(q)||r.subject.includes(q));
+  res.innerHTML='';
+  if(!matches.length){res.innerHTML='<div class="sr-empty">لا توجد نتائج</div>';res.classList.add('open');return;}
+  matches.slice(0,8).forEach(r=>{
+    const div=document.createElement('div');div.className='sr-item';
+    div.innerHTML=`<div class="sr-icon">📝</div><div style="flex:1;min-width:0"><div class="sr-name">${r.name}</div><div class="sr-meta">${r.stage} › ${r.grade} › ${r.term} › ${r.subject}</div></div><button class="sr-share" onclick="event.preventDefault();event.stopPropagation();openShare('${r.name}','${r.url}')">📤</button>`;
+    div.addEventListener('click',()=>{if(r.url&&r.url!=='#'){window.open(r.url,'_blank');}res.classList.remove('open');$('searchInput').value='';});
+    res.appendChild(div);
+  });
+  res.classList.add('open');
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#searchWrap'))$('searchResults').classList.remove('open');});
+
+/* ══ SHARE ══ */
+let shareUrl='';
+function openShare(name,url){
+  shareUrl=url; $('shareSubName').textContent=name; $('shareUrlBox').textContent=url;
+  $('shareModal').classList.add('open');
+}
+function closeShare(){ $('shareModal').classList.remove('open'); }
+function copyShareUrl(){
+  navigator.clipboard.writeText(shareUrl).then(()=>{showToast('✓ تم نسخ الرابط','success');}).catch(()=>{showToast('تعذّر النسخ','error');});
+}
+
+/* ══ MAIN PAGE LOGIC ══ */
+function selectStage(key){
+  state={stage:key,grade:null,term:null,subject:null}; playSelect(); closeAllDropdowns();
+  const s=DATA.stages.find(x=>x.key===key);
+  showTag('stageSelection',lang==='ar'?s.ar:s.en); clearTag('gradeSelection');clearTag('termSelection');clearTag('subjectSelection');
+  setActive('btnGrade');setDisabled('btnTerm');setDisabled('btnSubject');setDisabled('btnQuiz');
+  markStep(1,'done');markStep(2,'active');markStep(3,'');markStep(4,'');markStep(5,'');
+  $('btnStage').classList.add('selected');
+  renderGradeDropdown(key);renderSubjectDropdown(key);
+}
+function selectGrade(key){
+  state.grade=key;state.term=null;state.subject=null; playSelect(); closeAllDropdowns();
+  const g=(DATA.grades[state.stage]||[]).find(x=>x.key===key);
+  showTag('gradeSelection',lang==='ar'?g.ar:g.en); clearTag('termSelection');clearTag('subjectSelection');
+  setActive('btnTerm');setDisabled('btnSubject');setDisabled('btnQuiz');
+  markStep(2,'done');markStep(3,'active');markStep(4,'');markStep(5,'');
+  $('btnGrade').classList.add('selected');
+}
+function selectTerm(key){
+  state.term=key;state.subject=null; playSelect(); closeAllDropdowns();
+  const t=DATA.terms.find(x=>x.key===key);
+  showTag('termSelection',lang==='ar'?t.ar:t.en); clearTag('subjectSelection');
+  setActive('btnSubject');setDisabled('btnQuiz');
+  markStep(3,'done');markStep(4,'active');markStep(5,'');
+  $('btnTerm').classList.add('selected');
+}
+function selectSubject(key){
+  state.subject=key; playSelect(); closeAllDropdowns();
+  const s=(DATA.subjects[state.stage]||[]).find(x=>x.key===key);
+  showTag('subjectSelection',lang==='ar'?s.ar:s.en);
+  $('btnQuiz').classList.remove('disabled');
+  markStep(4,'done');markStep(5,'active');
+  $('btnSubject').classList.add('selected');
+}
+function showTag(id,text){const el=$(id);el.textContent='✦ '+text;el.classList.add('visible');}
+function clearTag(id){const el=$(id);el.textContent='';el.classList.remove('visible');}
+function setActive(id){$(id).classList.remove('disabled');}
+function setDisabled(id){$(id).classList.add('disabled');}
+function markStep(n,s){const el=$('step'+n);el.classList.remove('active','done');if(s)el.classList.add(s);}
+function translateStatic(){
+  document.querySelectorAll('[data-ar]').forEach(el=>{
+    if(el.tagName==='SELECT'||el.tagName==='INPUT')return;
+    const v=el.dataset[lang]; if(v)el.textContent=v;
+  });
+  // subtitle special handling
+  const sn=$('subtitleName');
+  if(sn) sn.textContent=lang==='ar'?'مستر علاء بركة':'Mr. Alaa Baraka';
+  const sp=sn?.closest('.subtitle');
+  if(sp) sp.childNodes[0].textContent=lang==='ar'?'من إعداد ':'Prepared by ';
+  if(studentName) showGreeting();
+}
+function makeListBtn(text,onClick){
+  const btn=document.createElement('button');btn.type='button';btn.className='list-btn';
+  const dot=document.createElement('span');dot.className='list-btn-dot';
+  btn.appendChild(dot);btn.appendChild(document.createTextNode(text));
+  btn.addEventListener('click',onClick);return btn;
+}
+function renderStageDropdown(){ const c=$('stageDropdown');c.innerHTML=''; DATA.stages.forEach(s=>c.appendChild(makeListBtn(lang==='ar'?s.ar:s.en,()=>selectStage(s.key)))); }
+function renderTermDropdown(){ const c=$('termDropdown');c.innerHTML=''; DATA.terms.forEach(t=>c.appendChild(makeListBtn(lang==='ar'?t.ar:t.en,()=>selectTerm(t.key)))); }
+function renderGradeDropdown(sk){ const c=$('gradeDropdown');c.innerHTML=''; (DATA.grades[sk]||[]).forEach(g=>c.appendChild(makeListBtn(lang==='ar'?g.ar:g.en,()=>selectGrade(g.key)))); }
+function renderSubjectDropdown(sk){ const c=$('subjectDropdown');c.innerHTML=''; (DATA.subjects[sk]||[]).forEach(s=>c.appendChild(makeListBtn(lang==='ar'?s.ar:s.en,()=>selectSubject(s.key)))); }
+function showQuizzes(){
+  if($('btnQuiz').classList.contains('disabled'))return;
+  const list=$('examList');list.innerHTML='';
+  const{stage:st,grade:gr,term:tm,subject:sb}=state;
+  if(!st||!gr||!tm||!sb){showToast(lang==='ar'?'يرجى إكمال جميع الخيارات':'Please complete all selections','error');return;}
+  const exams=(DATA.exams?.[st]?.[gr]?.[sb]?.[tm])||[];
+  if(!exams.length){
+    const d=document.createElement('div');d.className='list-btn';d.style.justifyContent='center';d.style.color='var(--muted)';
+    d.textContent=lang==='ar'?'لا توجد اختبارات لهذه المادة':'No exams available';list.appendChild(d);
+  } else {
+    exams.forEach(ex=>{
+      const row=document.createElement('div');row.className='exam-item-row';
+      const a=document.createElement('a');a.href=ex.url;a.target='_blank';a.className='list-btn';
+      const dot=document.createElement('span');dot.className='list-btn-dot';dot.style.background='var(--gold)';
+      a.appendChild(dot);a.appendChild(document.createTextNode(lang==='ar'?ex.ar:ex.en));
+      a.addEventListener('click',()=>{
+        playSelect();
+        // store last opened exam info for certificate
+        lastOpenedExam={name:lang==='ar'?ex.ar:ex.en, subject:sb, term:tm, stage:st, grade:gr};
+        // show finish button after short delay
+        setTimeout(()=>showFinishBar(ex),800);
+      });
+      const shareBtn=document.createElement('button');shareBtn.className='exam-share-btn';shareBtn.textContent='📤';
+      shareBtn.title='مشاركة';shareBtn.addEventListener('click',()=>openShare(lang==='ar'?ex.ar:ex.en,ex.url));
+      row.appendChild(a);row.appendChild(shareBtn);list.appendChild(row);
+    });
+    markStep(5,'done'); playSuccess();
+  }
+  list.classList.toggle('open');
+}
+
+let lastOpenedExam=null;
+function showFinishBar(ex){
+  // remove any existing finish bar
+  const old=$('finishBar'); if(old) old.remove();
+  const bar=document.createElement('div');
+  bar.id='finishBar';
+  bar.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:1600;background:linear-gradient(135deg,#064e3b,#059669);border:1px solid rgba(52,211,153,.4);border-radius:99px;padding:12px 28px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 40px rgba(5,150,105,.4);animation:slideUpIn .5s cubic-bezier(.2,.9,.2,1) both;white-space:nowrap';
+  bar.innerHTML=`
+    <span style="font-size:1.2rem">✅</span>
+    <span style="color:#fff;font-family:var(--font);font-size:.95rem;font-weight:700">${lang==='ar'?'هل أنهيت الامتحان؟':'Did you finish the exam?'}</span>
+    <button onclick="onFinishExam('${ex.ar.replace(/'/g,"\\'")}','${ex.en.replace(/'/g,"\\'")}');document.getElementById('finishBar').remove()" style="padding:8px 20px;border-radius:99px;border:none;background:#fff;color:#064e3b;font-family:var(--font);font-size:.88rem;font-weight:800;cursor:pointer;transition:all .2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform=''">${lang==='ar'?'نعم، أنهيت ✓':'Yes, I finished ✓'}</button>
+    <button onclick="this.parentElement.remove()" style="background:rgba(255,255,255,.15);border:none;border-radius:50%;width:28px;height:28px;color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">✕</button>`;
+  document.body.appendChild(bar);
+  // auto remove after 30 seconds
+  setTimeout(()=>{const b=$('finishBar');if(b)b.style.animation='slideUpOut .4s ease forwards';setTimeout(()=>{const b=$('finishBar');if(b)b.remove();},400);},30000);
+}
+function onFinishExam(nameAr, nameEn){
+  // Get subject and term labels
+  const sbObj=(DATA.subjects[state.stage]||[]).find(x=>x.key===state.subject);
+  const tmObj=DATA.terms.find(x=>x.key===state.term);
+  const examLabel=(lang==='ar'?nameAr:nameEn);
+  const subjectLabel=sbObj?(lang==='ar'?sbObj.ar:sbObj.en):'';
+  const termLabel=tmObj?(lang==='ar'?tmObj.ar:tmObj.en):'';
+  // Pre-fill certificate fields
+  if(studentName) $('certName').value=studentName;
+  $('certExam').value=examLabel+(subjectLabel?' – '+subjectLabel:'')+(termLabel?' ('+termLabel+')':'');
+  $('certDate').value=new Date().toISOString().split('T')[0];
+  // Open certificate modal directly
+  updateCertLang();
+  const cm=$('certModal'); cm.style.opacity='1'; cm.style.pointerEvents='all';
+  playSuccess();
+}
+function closeAllDropdowns(){document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open'));}
+document.addEventListener('click',e=>{
+  const ids=['btnStage','stageDropdown','btnGrade','gradeDropdown','btnTerm','termDropdown','btnSubject','subjectDropdown','btnQuiz','examList'];
+  const path=e.composedPath?e.composedPath():(e.path||[]);
+  if(!path.some(el=>el&&el.id&&ids.includes(el.id)))closeAllDropdowns();
+});
+$('btnStage').addEventListener('click',()=>$('stageDropdown').classList.toggle('open'));
+$('btnGrade').addEventListener('click',()=>{if(!$('btnGrade').classList.contains('disabled'))$('gradeDropdown').classList.toggle('open');});
+$('btnTerm').addEventListener('click',()=>{if(!$('btnTerm').classList.contains('disabled'))$('termDropdown').classList.toggle('open');});
+$('btnSubject').addEventListener('click',()=>{if(!$('btnSubject').classList.contains('disabled'))$('subjectDropdown').classList.toggle('open');});
+$('btnQuiz').addEventListener('click',()=>showQuizzes());
+
+/* ══ LANG ══ */
+$('langToggle').addEventListener('click',()=>{
+  lang=lang==='ar'?'en':'ar';
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $('langAR').classList.toggle('active',lang==='ar');$('langEN').classList.toggle('active',lang==='en');
+  $('searchInput').placeholder=lang==='ar'?'ابحث عن أي اختبار...':'Search for any exam...';
+  translateStatic();renderStageDropdown();renderTermDropdown();
+  if(state.stage){renderGradeDropdown(state.stage);renderSubjectDropdown(state.stage);}
+  if(state.stage){const s=DATA.stages.find(x=>x.key===state.stage);showTag('stageSelection',lang==='ar'?s.ar:s.en);}
+  if(state.grade){const g=(DATA.grades[state.stage]||[]).find(x=>x.key===state.grade);showTag('gradeSelection',lang==='ar'?g.ar:g.en);}
+  if(state.term){const t=DATA.terms.find(x=>x.key===state.term);showTag('termSelection',lang==='ar'?t.ar:t.en);}
+  if(state.subject){const s=(DATA.subjects[state.stage]||[]).find(x=>x.key===state.subject);showTag('subjectSelection',lang==='ar'?s.ar:s.en);}
+  updateCertLang();
+});
+
+/* ══ ADMIN ══ */
+function openAdminPanel(){ $('adminPanel').classList.add('open'); populateAdminSelects(); renderStagesList(); switchTab('stages'); }
+function closeAdmin(){ $('adminPanel').classList.remove('open'); pinUnlocked=false; renderStageDropdown();renderTermDropdown(); if(state.stage){renderGradeDropdown(state.stage);renderSubjectDropdown(state.stage);} }
+function switchTab(name){
+  const names=['stages','grades','subjects','exams'];
+  document.querySelectorAll('.ap-tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  $('tab-'+name).classList.add('active');
+  if(name==='stages')renderStagesList();if(name==='grades')renderGradesList();if(name==='subjects')renderSubjectsList();if(name==='exams')renderExamsList();
+}
+function populateAdminSelects(){
+  ['newGradeStage','filterGradeStage','newSubjectStage','filterSubjectStage','newExamStage','filterExamStage'].forEach(id=>{
+    const sel=$(id);if(!sel)return;sel.innerHTML='';
+    DATA.stages.forEach(s=>{const o=document.createElement('option');o.value=s.key;o.textContent=lang==='ar'?s.ar:s.en;sel.appendChild(o);});
+  });
+  refreshExamGrades();refreshFilterExam();
+  ['newExamTerm'].forEach(id=>{const sel=$(id);if(!sel)return;sel.innerHTML='';DATA.terms.forEach(t=>{const o=document.createElement('option');o.value=t.key;o.textContent=lang==='ar'?t.ar:t.en;sel.appendChild(o);});});
+  const ft=$('filterExamTerm');if(ft){ft.innerHTML='<option value="">-- كل الفصول --</option>';DATA.terms.forEach(t=>{const o=document.createElement('option');o.value=t.key;o.textContent=lang==='ar'?t.ar:t.en;ft.appendChild(o);});}
+}
+function refreshExamGrades(){ const stage=$('newExamStage')?.value;const sel=$('newExamGrade');if(!sel)return;sel.innerHTML='';(DATA.grades[stage]||[]).forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=lang==='ar'?g.ar:g.en;sel.appendChild(o);});refreshExamSubjects(); }
+function refreshExamSubjects(){ const stage=$('newExamStage')?.value;const sel=$('newExamSubject');if(!sel)return;sel.innerHTML='';(DATA.subjects[stage]||[]).forEach(s=>{const o=document.createElement('option');o.value=s.key;o.textContent=lang==='ar'?s.ar:s.en;sel.appendChild(o);}); }
+function refreshFilterExam(){ const stage=$('filterExamStage')?.value;const sg=$('filterExamGrade');if(!sg)return;sg.innerHTML='<option value="">-- كل الصفوف --</option>';(DATA.grades[stage]||[]).forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=lang==='ar'?g.ar:g.en;sg.appendChild(o);});refreshFilterExamSubj(); }
+function refreshFilterExamSubj(){ const stage=$('filterExamStage')?.value;const ss=$('filterExamSubject');if(!ss)return;ss.innerHTML='<option value="">-- كل المواد --</option>';(DATA.subjects[stage]||[]).forEach(s=>{const o=document.createElement('option');o.value=s.key;o.textContent=lang==='ar'?s.ar:s.en;ss.appendChild(o);});renderExamsList(); }
+function addStage(){ const key=$('newStageKey').value.trim().toLowerCase().replace(/\s/g,'_'),ar=$('newStageAr').value.trim(),en=$('newStageEn').value.trim(); if(!key||!ar||!en){showToast('يرجى تعبئة جميع الحقول','error');return;} if(DATA.stages.find(s=>s.key===key)){showToast('المفتاح موجود مسبقاً','error');return;} DATA.stages.push({key,ar,en});if(!DATA.grades[key])DATA.grades[key]=[];if(!DATA.subjects[key])DATA.subjects[key]=[]; saveDATA();populateAdminSelects();renderStagesList();renderStageDropdown(); $('newStageKey').value='';$('newStageAr').value='';$('newStageEn').value=''; showToast('✓ تم إضافة المرحلة','success'); }
+function deleteStage(key){ showConfirm('حذف المرحلة','سيتم حذف المرحلة وكل ما يتبعها.',()=>{ DATA.stages=DATA.stages.filter(s=>s.key!==key);delete DATA.grades[key];delete DATA.subjects[key];delete DATA.exams[key]; saveDATA();populateAdminSelects();renderStagesList();renderStageDropdown(); showToast('تم حذف المرحلة','success'); }); }
+function renderStagesList(){ const el=$('stagesList');el.innerHTML=''; if(!DATA.stages.length){el.innerHTML='<div class="ap-empty">لا توجد مراحل</div>';return;} DATA.stages.forEach(s=>{const gc=(DATA.grades[s.key]||[]).length,sc=(DATA.subjects[s.key]||[]).length;const div=document.createElement('div');div.className='ap-item';div.innerHTML=`<div class="ap-item-icon">🏫</div><div class="ap-item-info"><div class="ap-item-name">${s.ar} / ${s.en}</div><div class="ap-item-meta">key: ${s.key} • ${gc} صف • ${sc} مادة</div></div><div class="ap-item-actions"><button class="ap-icon-btn del">🗑</button></div>`;div.querySelector('.del').onclick=()=>deleteStage(s.key);el.appendChild(div);}); }
+function addGrade(){ const stage=$('newGradeStage').value,key=$('newGradeKey').value.trim().toLowerCase().replace(/\s/g,'_'),ar=$('newGradeAr').value.trim(),en=$('newGradeEn').value.trim(); if(!key||!ar||!en){showToast('يرجى تعبئة جميع الحقول','error');return;} if(!DATA.grades[stage])DATA.grades[stage]=[]; if(DATA.grades[stage].find(g=>g.key===key)){showToast('المفتاح موجود','error');return;} DATA.grades[stage].push({key,ar,en});saveDATA();renderGradesList();$('newGradeKey').value='';$('newGradeAr').value='';$('newGradeEn').value='';showToast('✓ تم إضافة الصف','success'); }
+function deleteGrade(stage,key){ showConfirm('حذف الصف','سيتم حذف الصف وجميع اختباراته.',()=>{ DATA.grades[stage]=(DATA.grades[stage]||[]).filter(g=>g.key!==key);if(DATA.exams[stage])delete DATA.exams[stage][key];saveDATA();renderGradesList();refreshExamGrades();refreshFilterExam();showToast('تم حذف الصف','success'); }); }
+function renderGradesList(){ const stage=$('filterGradeStage')?.value;const el=$('gradesList');el.innerHTML='';const grades=DATA.grades[stage]||[];if(!grades.length){el.innerHTML='<div class="ap-empty">لا توجد صفوف</div>';return;} grades.forEach(g=>{const div=document.createElement('div');div.className='ap-item';div.innerHTML=`<div class="ap-item-icon">📚</div><div class="ap-item-info"><div class="ap-item-name">${g.ar} / ${g.en}</div><div class="ap-item-meta">key: ${g.key}</div></div><div class="ap-item-actions"><button class="ap-icon-btn del">🗑</button></div>`;div.querySelector('.del').onclick=()=>deleteGrade(stage,g.key);el.appendChild(div);}); }
+function addSubject(){ const stage=$('newSubjectStage').value,key=$('newSubjectKey').value.trim().toLowerCase().replace(/\s/g,'_'),ar=$('newSubjectAr').value.trim(),en=$('newSubjectEn').value.trim(); if(!key||!ar||!en){showToast('يرجى تعبئة جميع الحقول','error');return;} if(!DATA.subjects[stage])DATA.subjects[stage]=[]; if(DATA.subjects[stage].find(s=>s.key===key)){showToast('المفتاح موجود','error');return;} DATA.subjects[stage].push({key,ar,en});saveDATA();renderSubjectsList();refreshExamSubjects();refreshFilterExamSubj();$('newSubjectKey').value='';$('newSubjectAr').value='';$('newSubjectEn').value='';showToast('✓ تم إضافة المادة','success'); }
+function deleteSubject(stage,key){ showConfirm('حذف المادة','سيتم حذف المادة من جميع الصفوف.',()=>{ DATA.subjects[stage]=(DATA.subjects[stage]||[]).filter(s=>s.key!==key);if(DATA.exams[stage])Object.keys(DATA.exams[stage]).forEach(gr=>{if(DATA.exams[stage][gr])delete DATA.exams[stage][gr][key];});saveDATA();renderSubjectsList();refreshExamSubjects();refreshFilterExamSubj();showToast('تم حذف المادة','success'); }); }
+function renderSubjectsList(){ const stage=$('filterSubjectStage')?.value;const el=$('subjectsList');el.innerHTML='';const subjects=DATA.subjects[stage]||[];if(!subjects.length){el.innerHTML='<div class="ap-empty">لا توجد مواد</div>';return;} subjects.forEach(s=>{const div=document.createElement('div');div.className='ap-item';div.innerHTML=`<div class="ap-item-icon">✏️</div><div class="ap-item-info"><div class="ap-item-name">${s.ar} / ${s.en}</div><div class="ap-item-meta">key: ${s.key}</div></div><div class="ap-item-actions"><button class="ap-icon-btn del">🗑</button></div>`;div.querySelector('.del').onclick=()=>deleteSubject(stage,s.key);el.appendChild(div);}); }
+function addExam(){ const stage=$('newExamStage').value,grade=$('newExamGrade').value,term=$('newExamTerm').value,subject=$('newExamSubject').value; const ar=$('newExamAr').value.trim(),en=$('newExamEn').value.trim(),url=$('newExamURL').value.trim(); if(!ar||!url){showToast('يرجى إدخال الاسم والرابط','error');return;} if(!DATA.exams[stage])DATA.exams[stage]={};if(!DATA.exams[stage][grade])DATA.exams[stage][grade]={};if(!DATA.exams[stage][grade][subject])DATA.exams[stage][grade][subject]={};if(!DATA.exams[stage][grade][subject][term])DATA.exams[stage][grade][subject][term]=[]; DATA.exams[stage][grade][subject][term].push({ar,en:en||ar,url,id:Date.now()});saveDATA();renderExamsList();$('newExamAr').value='';$('newExamEn').value='';$('newExamURL').value='';showToast('✓ تم إضافة الاختبار','success'); }
+function deleteExam(st,gr,sb,tm,idx){ showConfirm('حذف الاختبار','هل تريد حذف هذا الاختبار؟',()=>{ DATA.exams[st][gr][sb][tm].splice(idx,1);saveDATA();renderExamsList();showToast('تم الحذف','success'); }); }
+function renderExamsList(){ const stage=$('filterExamStage')?.value,grade=$('filterExamGrade')?.value,term=$('filterExamTerm')?.value,subject=$('filterExamSubject')?.value; const el=$('examsList');if(!el)return;el.innerHTML=''; const results=[],stages=stage?[stage]:DATA.stages.map(s=>s.key); stages.forEach(st=>{const grades_=grade?[grade]:Object.keys((DATA.exams[st])||{});grades_.forEach(gr=>{const subjects_=subject?[subject]:Object.keys((DATA.exams?.[st]?.[gr])||{});subjects_.forEach(sb=>{const terms_=term?[term]:Object.keys((DATA.exams?.[st]?.[gr]?.[sb])||{});terms_.forEach(tm=>{((DATA.exams?.[st]?.[gr]?.[sb]?.[tm])||[]).forEach((ex,idx)=>results.push({st,gr,sb,tm,ex,idx}));});});});}); if(!results.length){el.innerHTML='<div class="ap-empty">لا توجد اختبارات بهذه المعايير</div>';return;} results.forEach(({st,gr,sb,tm,ex,idx})=>{const stL=DATA.stages.find(s=>s.key===st),grL=(DATA.grades[st]||[]).find(g=>g.key===gr),sbL=(DATA.subjects[st]||[]).find(s=>s.key===sb),tmL=DATA.terms.find(t=>t.key===tm); const div=document.createElement('div');div.className='ap-item';div.innerHTML=`<div class="ap-item-icon">📝</div><div class="ap-item-info"><div class="ap-item-name">${ex.ar}</div><div class="ap-item-meta">${stL?stL.ar:st} › ${grL?grL.ar:gr} › ${tmL?tmL.ar:tm} › ${sbL?sbL.ar:sb}</div><div class="ap-item-meta" style="color:var(--sky);font-size:.7rem">${ex.url}</div></div><div class="ap-item-actions"><button class="ap-icon-btn del">🗑</button></div>`;div.querySelector('.del').onclick=()=>deleteExam(st,gr,sb,tm,idx);el.appendChild(div);}); }
+
+/* ══ CONFIRM ══ */
+let confirmCallback=null;
+function showConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCallback=cb;$('confirmModal').classList.add('open');}
+function closeConfirm(){$('confirmModal').classList.remove('open');confirmCallback=null;}
+$('confirmOk').addEventListener('click',()=>{if(confirmCallback)confirmCallback();closeConfirm();});
+
+/* ══ TOAST ══ */
+let toastTimer;
+function showToast(msg,type=''){const t=$('toast');t.textContent=msg;t.className='';t.classList.add('show');if(type)t.classList.add(type);clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ══ CERTIFICATE LANG ══ */
+function updateCertLang(){
+  const ar=lang==='ar';
+  const el=id=>document.getElementById(id);
+  if(!el('certModalTitle'))return;
+  el('certModalTitle').textContent  = ar?'🎓 إصدار شهادة إتمام':'🎓 Issue Completion Certificate';
+  el('certModalSub').textContent    = ar?'أدخل بيانات المتدرب لإصدار الشهادة':'Enter trainee details to issue the certificate';
+  el('certLblName').textContent     = ar?'اسم المتدرب':'Trainee Name';
+  el('certLblExam').textContent     = ar?'اسم الاختبار / المادة':'Exam / Subject Name';
+  el('certLblScore').textContent    = ar?'الدرجة / النتيجة':'Grade / Score';
+  el('certLblDate').textContent     = ar?'التاريخ':'Date';
+  el('certGenerateBtn').textContent = ar?'✨ إنشاء الشهادة':'✨ Generate Certificate';
+  el('certPrintBtn').textContent    = ar?'🖨️ طباعة / حفظ PDF':'🖨️ Print / Save PDF';
+  el('certEditBtn').textContent     = ar?'✏️ تعديل البيانات':'✏️ Edit Details';
+  el('certCloseBtn2').textContent   = ar?'إغلاق':'Close';
+  el('certTriggerText').textContent = ar?'إصدار شهادة':'Issue Certificate';
+  // placeholders
+  el('certName').placeholder  = ar?'اكتب الاسم كاملاً':'Enter full name';
+  el('certExam').placeholder  = ar?'مثال: رياضيات – الفصل الأول':'e.g. Mathematics – Term 1';
+  el('certScore').placeholder = ar?'مثال: 95 / 100 أو ممتاز':'e.g. 95 / 100 or Excellent';
+}
+
+/* ══ CERTIFICATE ══ */
+function openCert(){
+  updateCertLang();
+  const cm=$('certModal'); cm.style.opacity='1'; cm.style.pointerEvents='all';
+  if(studentName) $('certName').value=studentName;
+  if(state.subject){
+    const sb=(DATA.subjects[state.stage]||[]).find(x=>x.key===state.subject);
+    const tm=DATA.terms.find(x=>x.key===state.term);
+    if(sb&&tm) $('certExam').value=(lang==='ar'?sb.ar:sb.en)+' – '+(lang==='ar'?tm.ar:tm.en);
+  }
+  $('certDate').value=new Date().toISOString().split('T')[0];
+}
+function closeCert(){
+  const cm=$('certModal'); cm.style.opacity='0'; cm.style.pointerEvents='none';
+  setTimeout(()=>{ $('certPreview').style.display='none'; $('certForm').style.display='block'; },300);
+}
+function generateCert(){
+  const name=$('certName').value.trim();
+  const exam=$('certExam').value.trim();
+  const score=$('certScore').value.trim();
+  const dateVal=$('certDate').value;
+  if(!name){showToast('يرجى إدخال اسم المتدرب','error');return;}
+  if(!exam){showToast('يرجى إدخال اسم الاختبار','error');return;}
+  const locale=lang==='ar'?'ar-EG':'en-GB';
+  const dateOpts={year:'numeric',month:'long',day:'numeric'};
+  const dateStr=dateVal?new Date(dateVal).toLocaleDateString(locale,dateOpts):new Date().toLocaleDateString(locale,dateOpts);
+  $('certContent').innerHTML=buildCertSVG(name,exam,score,dateStr);
+  $('certForm').style.display='none';
+  $('certPreview').style.display='block';
+  playSuccess();
+}
+function buildCertSVG(name,exam,score,date){
+  const ar=lang==='ar';
+  const hs=score.length>0;
+  const scoreY=hs?420:0;
+  const divY=hs?472:450;
+  const sigY=hs?510:490;
+  const sealCY=hs?505:485;
+  const T={
+    ribbon:    ar?'✦  شَهَادَةُ إِتْمَامٍ  ✦':'✦  Certificate of Completion  ✦',
+    platform:  ar?'منصة الاختبارات التفاعلية':'Interactive Exams Platform',
+    certifies: ar?'تُشهِد بأن المتدرب / المتدربة':'This certifies that the trainee',
+    completed: ar?'قد أتم/أتمت بنجاح اختبار':'has successfully completed',
+    grade:     ar?`✓ الدرجة: ${score}`:`✓ Grade: ${score}`,
+    sigLabel:  ar?'توقيع المشرف':'Supervisor Signature',
+    sigName:   ar?'مستر علاء بركة':'Mr. Alaa Baraka',
+    dateLabel: ar?'تاريخ الامتحان':'Exam Date',
+    seal1:     ar?'منصة':'Interactive',
+    seal2:     ar?'الاختبارات':'Exams',
+    seal3:     ar?'التفاعلية':'Platform',
+  };
+  const dir=ar?'rtl':'ltr';
+  const ff=ar?"'Tajawal','Cairo',sans-serif":"'Cairo','Tajawal',sans-serif";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 580" width="100%" style="display:block;font-family:${ff}" direction="${dir}">
+<defs>
+  <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1628"/><stop offset="100%" stop-color="#0f2248"/></linearGradient>
+  <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b45309"/><stop offset="30%" stop-color="#f59e0b"/><stop offset="60%" stop-color="#fde68a"/><stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  <linearGradient id="sealG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0b1a3d"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="800" height="580" fill="url(#bgG)"/>
+<g opacity=".25" fill="#fff">
+  ${Array.from({length:30},(_,i)=>`<circle cx="${40+i*25}" cy="${15+((i*37)%20)}" r="${i%3===0?1.2:.6}"/>`).join('')}
+  ${Array.from({length:20},(_,i)=>`<circle cx="${20+i*38}" cy="${555+((i*29)%20)}" r="${i%3===0?1.2:.6}"/>`).join('')}
+</g>
+<rect x="12" y="12" width="776" height="556" rx="18" fill="none" stroke="url(#goldG)" stroke-width="3"/>
+<rect x="22" y="22" width="756" height="536" rx="14" fill="none" stroke="rgba(245,158,11,.2)" stroke-width="1"/>
+<rect x="12" y="12" width="776" height="8" rx="4" fill="url(#goldG)"/>
+<rect x="12" y="560" width="776" height="8" rx="4" fill="url(#goldG)"/>
+<g stroke="url(#goldG)" fill="none" stroke-width="1.2" opacity=".6">
+  <path d="M28 50 L28 28 L50 28"/><path d="M750 28 L772 28 L772 50"/>
+  <path d="M28 530 L28 552 L50 552"/><path d="M750 552 L772 552 L772 530"/>
+  <circle cx="28" cy="28" r="4" fill="url(#goldG)" stroke="none"/>
+  <circle cx="772" cy="28" r="4" fill="url(#goldG)" stroke="none"/>
+  <circle cx="28" cy="552" r="4" fill="url(#goldG)" stroke="none"/>
+  <circle cx="772" cy="552" r="4" fill="url(#goldG)" stroke="none"/>
+</g>
+<line x1="55" y1="40" x2="55" y2="540" stroke="rgba(245,158,11,.08)" stroke-width="1"/>
+<line x1="745" y1="40" x2="745" y2="540" stroke="rgba(245,158,11,.08)" stroke-width="1"/>
+<rect x="160" y="44" width="480" height="38" rx="19" fill="rgba(56,189,248,.1)" stroke="rgba(56,189,248,.35)" stroke-width="1"/>
+<text x="400" y="68" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="2">${T.ribbon}</text>
+<circle cx="400" cy="148" r="56" fill="rgba(56,189,248,.07)" stroke="rgba(245,158,11,.3)" stroke-width="1.5"/>
+<circle cx="400" cy="148" r="44" fill="rgba(26,75,219,.12)" stroke="rgba(56,189,248,.2)" stroke-width="1"/>
+<text x="400" y="163" text-anchor="middle" font-size="40">🎓</text>
+<text x="400" y="232" text-anchor="middle" fill="#fff" font-size="${ar?26:20}" font-weight="900" letter-spacing="1">${T.platform}</text>
+<rect x="220" y="244" width="360" height="3" rx="1.5" fill="url(#goldG)"/>
+<text x="216" y="249" text-anchor="middle" fill="#f59e0b" font-size="12">✦</text>
+<text x="584" y="249" text-anchor="middle" fill="#f59e0b" font-size="12">✦</text>
+<text x="400" y="280" text-anchor="middle" fill="rgba(148,163,184,.9)" font-size="14" letter-spacing=".5">${T.certifies}</text>
+<rect x="140" y="294" width="520" height="52" rx="26" fill="rgba(245,158,11,.07)" stroke="rgba(245,158,11,.35)" stroke-width="1.5"/>
+<text x="400" y="327" text-anchor="middle" fill="#fde68a" font-size="28" font-weight="900" filter="url(#glow)">${name}</text>
+<text x="400" y="374" text-anchor="middle" fill="rgba(255,255,255,.82)" font-size="14">${T.completed}</text>
+<rect x="160" y="386" width="480" height="40" rx="12" fill="rgba(56,189,248,.08)" stroke="rgba(56,189,248,.25)" stroke-width="1"/>
+<text x="400" y="411" text-anchor="middle" fill="#38bdf8" font-size="${ar?18:15}" font-weight="800">${exam}</text>
+${hs?`<rect x="310" y="${scoreY+2}" width="180" height="38" rx="19" fill="rgba(52,211,153,.12)" stroke="rgba(52,211,153,.4)" stroke-width="1.5"/>
+<text x="400" y="${scoreY+26}" text-anchor="middle" fill="#34d399" font-size="15" font-weight="800">${T.grade}</text>`:''}
+<line x1="60" y1="${divY}" x2="740" y2="${divY}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+<line x1="80" y1="${sigY}" x2="260" y2="${sigY}" stroke="rgba(245,158,11,.4)" stroke-width="1"/>
+<text x="170" y="${sigY+16}" text-anchor="middle" fill="rgba(148,163,184,.65)" font-size="11">${T.sigLabel}</text>
+<text x="170" y="${sigY+32}" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700">${T.sigName}</text>
+<text x="400" y="${sigY+12}" text-anchor="middle" fill="rgba(148,163,184,.6)" font-size="11" letter-spacing=".5">${T.dateLabel}</text>
+<text x="400" y="${sigY+30}" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="14" font-weight="700">${date}</text>
+<circle cx="648" cy="${sealCY}" r="44" fill="url(#sealG)" stroke="url(#goldG)" stroke-width="2"/>
+<circle cx="648" cy="${sealCY}" r="36" fill="none" stroke="rgba(245,158,11,.3)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="648" y="${sealCY-14}" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">${T.seal1}</text>
+<text x="648" y="${sealCY}" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">${T.seal2}</text>
+<text x="648" y="${sealCY+14}" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">${T.seal3}</text>
+<circle cx="648" cy="${sealCY}" r="5" fill="rgba(245,158,11,.4)"/>
+<g transform="translate(64,${sealCY-26})" opacity=".35" fill="#38bdf8">
+  <rect x="0" y="0" width="6" height="6" rx="1"/><rect x="8" y="0" width="6" height="6" rx="1"/>
+  <rect x="16" y="0" width="6" height="6" rx="1"/><rect x="0" y="8" width="6" height="6" rx="1"/>
+  <rect x="16" y="8" width="6" height="6" rx="1"/><rect x="0" y="16" width="6" height="6" rx="1"/>
+  <rect x="8" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/>
+  <rect x="4" y="4" width="14" height="14" rx="1" fill="none" stroke="#38bdf8" stroke-width="1"/>
+</g>
+</svg>`;
+}
+function printCert(){
+  const ar=lang==='ar';
+  // Get data from current cert inputs
+  const name=$('certName').value.trim()||'—';
+  const exam=$('certExam').value.trim()||'—';
+  const score=$('certScore').value.trim();
+  const dateVal=$('certDate').value;
+  const locale=ar?'ar-EG':'en-GB';
+  const dateOpts={year:'numeric',month:'long',day:'numeric'};
+  const date=dateVal?new Date(dateVal).toLocaleDateString(locale,dateOpts):new Date().toLocaleDateString(locale,dateOpts);
+  const title=ar?'شهادة إتمام':'Certificate of Completion';
+  const T={
+    ribbon:    ar?'شهادة إتمام':'Certificate of Completion',
+    platform:  ar?'منصة الاختبارات التفاعلية':'Interactive Exams Platform',
+    certifies: ar?'تشهد بأن المتدرب / المتدربة':'This certifies that the trainee',
+    completed: ar?'قد أتم/أتمت بنجاح اختبار':'has successfully completed',
+    grade:     ar?`الدرجة: ${score}`:`Grade: ${score}`,
+    sigLabel:  ar?'توقيع المشرف':'Supervisor',
+    sigName:   ar?'مستر علاء بركة':'Mr. Alaa Baraka',
+    dateLabel: ar?'تاريخ الاختبار':'Exam Date',
+    by:        ar?'من إعداد':'Prepared by',
+    congrats:  ar?'🌟 مبروك! أتممت الاختبار بنجاح 🌟':'🌟 Congratulations! You passed the exam 🌟',
+  };
+  const dir=ar?'rtl':'ltr';
+  const font=ar?"'Tajawal','Cairo',sans-serif":"'Cairo','Tajawal',sans-serif";
+  const hs=score.length>0;
+
+  const html=`<!DOCTYPE html>
+<html lang="${ar?'ar':'en'}" dir="${dir}">
+<head>
+<meta charset="utf-8">
+<title>${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#e8f4fd;
+    font-family:${font};
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;padding:10px;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .page{
+    width:277mm;height:190mm;
+    background:linear-gradient(160deg,#e8f4fd 0%,#dbeeff 40%,#eef7ff 70%,#d6ecff 100%);
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+
+  /* ── Watermark ── */
+  .watermark{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    pointer-events:none;z-index:0;
+    gap:6px;
+  }
+  .wm-text{
+    font-size:38pt;font-weight:900;
+    color:rgba(49,130,206,0.055);
+    white-space:nowrap;letter-spacing:4px;
+    transform:rotate(-30deg);
+    font-family:${font};
+    user-select:none;
+  }
+  .wm-text2{
+    font-size:22pt;font-weight:900;
+    color:rgba(49,130,206,0.05);
+    white-space:nowrap;letter-spacing:3px;
+    transform:rotate(-30deg);
+    font-family:${font};
+    user-select:none;
+    margin-top:-8px;
+  }
+
+  /* ── Subtle bg pattern dots ── */
+  .page::before{
+    content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(circle,rgba(49,130,206,.07) 1px,transparent 1px);
+    background-size:18px 18px;
+  }
+
+  /* content above watermark */
+  .cert-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%}
+
+  /* ── Corner flowers ── */
+  .corner{position:absolute;width:90px;height:90px;z-index:2}
+  .corner.tl{top:0;left:0}
+  .corner.tr{top:0;right:0;transform:scaleX(-1)}
+  .corner.bl{bottom:0;left:0;transform:scaleY(-1)}
+  .corner.br{bottom:0;right:0;transform:scale(-1)}
+
+  /* ── Borders ── */
+  .border-outer{position:absolute;inset:8px;border:3px solid #e53e3e;border-radius:18px;pointer-events:none;z-index:2}
+  .border-mid  {position:absolute;inset:14px;border:1.5px solid #3182ce;border-radius:14px;pointer-events:none;z-index:2}
+  .border-inner{position:absolute;inset:20px;border:1px dashed #38a169;border-radius:10px;pointer-events:none;z-index:2}
+
+  /* ── Top ribbon ── */
+  .ribbon{background:linear-gradient(135deg,#e53e3e,#c53030);color:#fff;font-size:13pt;font-weight:900;letter-spacing:3px;padding:8px 48px;border-radius:99px;margin-bottom:10px;box-shadow:2px 3px 0 #feb2b2}
+
+  /* ── Logo ── */
+  .logo-wrap{width:66px;height:66px;border-radius:50%;border:3px solid #3182ce;background:rgba(235,248,255,.9);display:flex;align-items:center;justify-content:center;margin-bottom:8px;box-shadow:0 3px 10px rgba(49,130,206,.25)}
+  .logo-emoji{font-size:34px;line-height:1}
+
+  /* ── Platform name ── */
+  .platform{font-size:${ar?'16pt':'14pt'};font-weight:900;color:#1a4a8a;margin-bottom:3px;letter-spacing:.5px}
+
+  /* ── Divider ── */
+  .divider{display:flex;align-items:center;gap:8px;margin:6px 0;width:60%}
+  .divider-line{flex:1;height:2px;border-radius:1px}
+  .divider-line.red{background:linear-gradient(90deg,transparent,#e53e3e)}
+  .divider-line.red.r{background:linear-gradient(90deg,#e53e3e,transparent)}
+  .divider-star{color:#e53e3e;font-size:14px}
+
+  /* ── Certifies text ── */
+  .certifies{font-size:10.5pt;color:#2d4a6a;margin-bottom:6px}
+
+  /* ── Name box ── */
+  .name-box{border:2.5px solid #e53e3e;border-radius:99px;padding:9px 60px;margin-bottom:8px;background:rgba(255,245,245,.85);box-shadow:3px 3px 0 #fed7d7}
+  .name-text{font-size:22pt;font-weight:900;color:#c53030;letter-spacing:1px}
+
+  /* ── Completed ── */
+  .completed{font-size:10.5pt;color:#2d4a6a;margin-bottom:5px}
+
+  /* ── Exam box ── */
+  .exam-box{border:2px solid #3182ce;border-radius:12px;padding:7px 44px;margin-bottom:${hs?'7px':'14px'};background:rgba(235,248,255,.8);box-shadow:3px 3px 0 #bee3f8}
+  .exam-text{font-size:13.5pt;font-weight:800;color:#1a4a8a}
+
+  /* ── Score badge ── */
+  .score-badge{border:2px solid #38a169;border-radius:99px;padding:5px 32px;margin-bottom:12px;background:rgba(240,255,244,.8);box-shadow:2px 2px 0 #c6f6d5;display:${hs?'inline-block':'none'}}
+  .score-text{font-size:12pt;font-weight:800;color:#1a5c3a}
+
+  /* ── Congrats ── */
+  .congrats{font-size:10pt;color:#b7791f;font-weight:700;margin-bottom:12px;letter-spacing:.5px}
+
+  /* ── Bottom bar ── */
+  .bottom-bar{display:flex;justify-content:space-around;align-items:flex-end;width:85%;border-top:1.5px solid rgba(49,130,206,.3);padding-top:10px;gap:20px}
+  .sig-zone{text-align:center}
+  .sig-line{width:100px;height:1.5px;background:#d69e2e;margin:0 auto 4px}
+  .sig-label{font-size:8pt;color:#4a6080}
+  .sig-name{font-size:10.5pt;font-weight:800;color:#c05621}
+  .date-zone{text-align:center}
+  .date-label{font-size:8pt;color:#4a6080;margin-bottom:3px}
+  .date-val{font-size:10.5pt;font-weight:700;color:#1a4a8a}
+  .seal{width:64px;height:64px;border-radius:50%;border:2.5px solid #d69e2e;background:rgba(255,251,235,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:2px 2px 0 #fbd38d}
+  .seal-t{font-size:6.5pt;font-weight:800;color:#c05621;line-height:1.3;text-align:center}
+
+  @media print{
+    body{padding:0;background:#e8f4fd;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .page{width:277mm;height:190mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    @page{size:A4 landscape;margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Borders -->
+  <div class="border-outer"></div>
+  <div class="border-mid"></div>
+  <div class="border-inner"></div>
+
+  <!-- Corner SVG decorations -->
+  <svg class="corner tl" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 5 Q5 45 45 45 Q5 45 5 85" fill="none" stroke="#e53e3e" stroke-width="2"/>
+    <!-- Red rose -->
+    <circle cx="18" cy="18" r="7" fill="#fc8181" opacity=".8"/>
+    <circle cx="22" cy="12" r="5" fill="#f56565" opacity=".7"/>
+    <circle cx="12" cy="22" r="5" fill="#f56565" opacity=".7"/>
+    <circle cx="18" cy="18" r="4" fill="#e53e3e"/>
+    <!-- Green leaves -->
+    <ellipse cx="8" cy="30" rx="5" ry="9" fill="#48bb78" opacity=".7" transform="rotate(-30 8 30)"/>
+    <ellipse cx="30" cy="8" rx="5" ry="9" fill="#48bb78" opacity=".7" transform="rotate(60 30 8)"/>
+    <!-- Blue star -->
+    <polygon points="65,8 67,14 73,14 68,18 70,24 65,20 60,24 62,18 57,14 63,14" fill="#63b3ed" opacity=".8"/>
+    <!-- Yellow flower -->
+    <circle cx="75" cy="65" r="6" fill="#f6e05e" opacity=".8"/>
+    <circle cx="75" cy="57" r="4" fill="#ecc94b" opacity=".6"/>
+    <circle cx="83" cy="65" r="4" fill="#ecc94b" opacity=".6"/>
+    <circle cx="75" cy="73" r="4" fill="#ecc94b" opacity=".6"/>
+    <circle cx="67" cy="65" r="4" fill="#ecc94b" opacity=".6"/>
+    <circle cx="75" cy="65" r="3" fill="#d69e2e"/>
+    <!-- Small dots -->
+    <circle cx="40" cy="75" r="2.5" fill="#fc8181" opacity=".6"/>
+    <circle cx="50" cy="80" r="2" fill="#68d391" opacity=".6"/>
+    <circle cx="80" cy="40" r="2.5" fill="#63b3ed" opacity=".6"/>
+  </svg>
+  <svg class="corner tr" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 5 Q5 45 45 45 Q5 45 5 85" fill="none" stroke="#3182ce" stroke-width="2"/>
+    <circle cx="18" cy="18" r="7" fill="#90cdf4" opacity=".8"/>
+    <circle cx="22" cy="12" r="5" fill="#63b3ed" opacity=".7"/>
+    <circle cx="12" cy="22" r="5" fill="#63b3ed" opacity=".7"/>
+    <circle cx="18" cy="18" r="4" fill="#3182ce"/>
+    <ellipse cx="8" cy="30" rx="5" ry="9" fill="#68d391" opacity=".7" transform="rotate(-30 8 30)"/>
+    <ellipse cx="30" cy="8" rx="5" ry="9" fill="#68d391" opacity=".7" transform="rotate(60 30 8)"/>
+    <polygon points="65,8 67,14 73,14 68,18 70,24 65,20 60,24 62,18 57,14 63,14" fill="#fc8181" opacity=".8"/>
+    <circle cx="75" cy="65" r="6" fill="#9ae6b4" opacity=".8"/>
+    <circle cx="75" cy="57" r="4" fill="#68d391" opacity=".6"/>
+    <circle cx="83" cy="65" r="4" fill="#68d391" opacity=".6"/>
+    <circle cx="75" cy="73" r="4" fill="#68d391" opacity=".6"/>
+    <circle cx="67" cy="65" r="4" fill="#68d391" opacity=".6"/>
+    <circle cx="75" cy="65" r="3" fill="#38a169"/>
+    <circle cx="40" cy="75" r="2.5" fill="#f6e05e" opacity=".6"/>
+    <circle cx="50" cy="80" r="2" fill="#fc8181" opacity=".6"/>
+    <circle cx="80" cy="40" r="2.5" fill="#b794f4" opacity=".6"/>
+  </svg>
+  <svg class="corner bl" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 5 Q5 45 45 45 Q5 45 5 85" fill="none" stroke="#38a169" stroke-width="2"/>
+    <circle cx="18" cy="18" r="7" fill="#9ae6b4" opacity=".8"/>
+    <circle cx="22" cy="12" r="5" fill="#68d391" opacity=".7"/>
+    <circle cx="12" cy="22" r="5" fill="#68d391" opacity=".7"/>
+    <circle cx="18" cy="18" r="4" fill="#38a169"/>
+    <ellipse cx="8" cy="30" rx="5" ry="9" fill="#fc8181" opacity=".7" transform="rotate(-30 8 30)"/>
+    <ellipse cx="30" cy="8" rx="5" ry="9" fill="#fc8181" opacity=".7" transform="rotate(60 30 8)"/>
+    <polygon points="65,8 67,14 73,14 68,18 70,24 65,20 60,24 62,18 57,14 63,14" fill="#f6e05e" opacity=".8"/>
+    <circle cx="75" cy="65" r="6" fill="#fbb6ce" opacity=".8"/>
+    <circle cx="75" cy="57" r="4" fill="#f687b3" opacity=".6"/>
+    <circle cx="83" cy="65" r="4" fill="#f687b3" opacity=".6"/>
+    <circle cx="75" cy="73" r="4" fill="#f687b3" opacity=".6"/>
+    <circle cx="67" cy="65" r="4" fill="#f687b3" opacity=".6"/>
+    <circle cx="75" cy="65" r="3" fill="#d53f8c"/>
+    <circle cx="40" cy="75" r="2.5" fill="#63b3ed" opacity=".6"/>
+    <circle cx="50" cy="80" r="2" fill="#f6e05e" opacity=".6"/>
+  </svg>
+  <svg class="corner br" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 5 Q5 45 45 45 Q5 45 5 85" fill="none" stroke="#d69e2e" stroke-width="2"/>
+    <circle cx="18" cy="18" r="7" fill="#fefcbf" opacity=".8"/>
+    <circle cx="22" cy="12" r="5" fill="#f6e05e" opacity=".7"/>
+    <circle cx="12" cy="22" r="5" fill="#f6e05e" opacity=".7"/>
+    <circle cx="18" cy="18" r="4" fill="#d69e2e"/>
+    <ellipse cx="8" cy="30" rx="5" ry="9" fill="#68d391" opacity=".7" transform="rotate(-30 8 30)"/>
+    <ellipse cx="30" cy="8" rx="5" ry="9" fill="#68d391" opacity=".7" transform="rotate(60 30 8)"/>
+    <polygon points="65,8 67,14 73,14 68,18 70,24 65,20 60,24 62,18 57,14 63,14" fill="#b794f4" opacity=".8"/>
+    <circle cx="75" cy="65" r="6" fill="#fc8181" opacity=".8"/>
+    <circle cx="75" cy="57" r="4" fill="#f56565" opacity=".6"/>
+    <circle cx="83" cy="65" r="4" fill="#f56565" opacity=".6"/>
+    <circle cx="75" cy="73" r="4" fill="#f56565" opacity=".6"/>
+    <circle cx="67" cy="65" r="4" fill="#f56565" opacity=".6"/>
+    <circle cx="75" cy="65" r="3" fill="#e53e3e"/>
+    <circle cx="40" cy="75" r="2.5" fill="#63b3ed" opacity=".6"/>
+    <circle cx="50" cy="80" r="2" fill="#9ae6b4" opacity=".6"/>
+  </svg>
+
+  <!-- Watermark (visible on paper, subtle) -->
+  <div class="watermark">
+    <div class="wm-text">مستر علاء بركة</div>
+    <div class="wm-text2">Mr. Alaa Baraka</div>
+    <div class="wm-text" style="margin-top:20px">مستر علاء بركة</div>
+    <div class="wm-text2">Mr. Alaa Baraka</div>
+  </div>
+
+  <!-- Content -->
+  <div class="cert-content">
+  <div class="ribbon">⭐ ${T.ribbon} ⭐</div>
+  <div class="logo-wrap"><div class="logo-emoji">🎓</div></div>
+  <div class="platform">${T.platform}</div>
+  <div class="divider">
+    <div class="divider-line red"></div>
+    <span class="divider-star">✦</span>
+    <div class="divider-line red r"></div>
+  </div>
+  <div class="certifies">${T.certifies}</div>
+  <div class="name-box"><div class="name-text">${name}</div></div>
+  <div class="completed">${T.completed}</div>
+  <div class="exam-box"><div class="exam-text">${exam}</div></div>
+  <div class="score-badge"><div class="score-text">✓ ${T.grade}</div></div>
+  <div class="congrats">${T.congrats}</div>
+
+  <div class="bottom-bar">
+    <div class="sig-zone">
+      <div class="sig-line"></div>
+      <div class="sig-label">${T.sigLabel}</div>
+      <div class="sig-name">${T.sigName}</div>
+    </div>
+    <div class="seal">
+      <div class="seal-t">${ar?'منصة':'Exams'}<br>${ar?'الاختبارات':'Platform'}<br>${ar?'التفاعلية':''}</div>
+    </div>
+    <div class="date-zone">
+      <div class="date-label">${T.dateLabel}</div>
+      <div class="date-val">${date}</div>
+    </div>
+  </div>
+
+  </div><!-- /cert-content -->
+
+</div>
+<script>
+  document.fonts.ready.then(()=>setTimeout(()=>window.print(),600));
+<\/script>
+</body></html>`;
+
+  const w=window.open('','_blank','width=1050,height=760');
+  w.document.write(html);
+  w.document.close();
+}
+window.addEventListener('load',()=>{
+  if(isBlocked()){$('blockedScreen').classList.add('show');$('adminToggle').style.display='none';return;}
+  loadTheme();
+  $('langAR').classList.add('active');
+  renderStageDropdown();renderTermDropdown();translateStatic();updateStats();updateCertLang();
+  const audio=$('welcomeAudio');
+  if(!welcomePlayed){audio.volume=.25;audio.play().catch(()=>{});sessionStorage.setItem('welcome_played','1');}
+  setTimeout(()=>{const s=$('splash');s.style.opacity='0';setTimeout(()=>{s.remove();loadStudentName();},900);},3200);
+});
+$('studentNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveStudentName();});
+</script>
+</body>
+</html>
